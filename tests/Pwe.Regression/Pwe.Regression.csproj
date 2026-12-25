@@ -9,6 +9,8 @@
     <Compile Include="../../src/Pwe.PcMonitor/Services/CounterBaselines.cs" Link="CounterBaselines.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/MemoryOptimizer.cs" Link="MemoryOptimizer.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/AppDiagnostics.cs" Link="AppDiagnostics.cs" />
+    <Compile Include="../../src/Pwe.PcMonitor/Services/AppInstance.cs" Link="AppInstance.cs" />
+    <Compile Include="../../src/Pwe.PcMonitor/Services/StartupService.cs" Link="StartupService.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/GpuTemperatureProvider.cs" Link="GpuTemperatureProvider.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Models/Readings.cs" Link="Readings.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Models/HealthState.cs" Link="HealthState.cs" />

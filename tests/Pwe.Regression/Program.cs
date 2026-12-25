@@ -47,4 +47,35 @@ Check(MemoryOptimizer.CanTrimIdentity(10, 100, 100, 20, 30), "Matching backgroun
 Check(!MemoryOptimizer.CanTrimIdentity(10, 100, 101, 20, 30), "Reused PID skipped");
 Check(!MemoryOptimizer.CanTrimIdentity(10, 100, 100, 10, 30), "Current foreground skipped");
 Check(!MemoryOptimizer.CanTrimIdentity(10, 100, 100, 20, 10), "Previous foreground skipped");
+
+const string RyzenApu = "AMD Ryzen 9 5900HX with Radeon Graphics";
+Check(!GpuTemperatureProvider.IsGpu("Cpu", RyzenApu), "A processor named after its graphics is not a GPU");
+Check(GpuTemperatureProvider.IsGpu("GpuAmd", "AMD Radeon(TM) Graphics"), "Its integrated GPU is");
+Check(GpuTemperatureProvider.IsGpu("GpuNvidia", "NVIDIA GeForce RTX 3070 Laptop GPU"), "Discrete GPU is");
+
+const string Installed = @"C:\Program Files\PWE PC MONITOR\PwePcMonitor.exe";
+const string Zip = @"C:\Users\me\Downloads\pwe\PwePcMonitor.exe";
+string Entry(string path) => $"\"{path}\" --background";
+Check(!StartupService.ShouldTakeOver(null, Installed, true, _ => true), "Launch at login off stays off");
+Check(!StartupService.ShouldTakeOver(Entry(Installed), Installed, true, _ => true), "Own entry is left alone");
+Check(StartupService.ShouldTakeOver(Entry(Zip), Installed, true, _ => true), "Installed copy takes over from a zip");
+Check(!StartupService.ShouldTakeOver(Entry(Installed), Zip, false, _ => true), "A zip copy never takes over an installed one");
+Check(StartupService.ShouldTakeOver(Entry(Installed), Zip, false, _ => false), "An entry whose program is gone is repaired");
+Check(StartupService.IsUnder(Installed, @"C:\Program Files") && !StartupService.IsUnder(@"C:\Program Files (x86)\a.exe", @"C:\Program Files"), "Installed folder test is exact");
+
+var guard = $"PWE.PcMonitor.Test.{Guid.NewGuid():N}";
+using var shown = new ManualResetEventSlim();
+using var quit = new ManualResetEventSlim();
+var first = AppInstance.Claim(guard);
+Check(first is not null, "First copy starts");
+Check(AppInstance.SignalShow(guard), "A signal sent before the first copy listens is kept");
+first!.Listen(shown.Set, quit.Set);
+Check(shown.Wait(5000) && !quit.IsSet, "Second launch shows the first copy");
+Check(AppInstance.Claim(guard) is null, "Second copy does not start");
+Check(AppInstance.SignalQuit(guard) && quit.Wait(5000), "Installer can ask the running copy to quit");
+var release = Task.Run(async () => { await Task.Delay(400); first.Dispose(); });
+using (var successor = AppInstance.Claim(guard, TimeSpan.FromSeconds(10)))
+    Check(successor is not null, "An elevated restart waits for the old copy to leave");
+await release;
+Check(!AppInstance.SignalQuit(guard), "Nothing to signal once every copy has gone");
 Console.WriteLine($"{checks} regression checks passed.");

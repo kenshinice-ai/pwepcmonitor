@@ -20,6 +20,7 @@ public partial class App : System.Windows.Application
     private AppSettingsService? _settingsService;
     private int _lastIconBucket = -1;
     private HealthState _lastIconHealth = (HealthState)(-1);
+    private AppInstance? _instance;
     private bool _smokeTest;
     private bool _exiting;
 
@@ -49,6 +50,19 @@ public partial class App : System.Windows.Application
         base.OnStartup(e);
         _smokeTest = e.Args.Contains("--smoke-test", StringComparer.OrdinalIgnoreCase);
         var safeMode = e.Args.Contains("--safe-mode", StringComparer.OrdinalIgnoreCase);
+        var background = e.Args.Contains("--background", StringComparer.OrdinalIgnoreCase);
+        if (!_smokeTest)
+        {
+            // Before the log is cleared: a second launch must not wipe the running copy's log.
+            var restarted = e.Args.Contains(SensorAccessService.AfterRestartArgument, StringComparer.OrdinalIgnoreCase);
+            _instance = AppInstance.Claim(AppInstance.DefaultName, restarted ? TimeSpan.FromSeconds(20) : TimeSpan.Zero);
+            if (_instance is null)
+            {
+                if (!background) AppInstance.SignalShow(AppInstance.DefaultName);
+                Shutdown(0);
+                return;
+            }
+        }
         AppDiagnostics.Clear();
         AppDiagnostics.Write($"Starting PWE PC MONITOR {typeof(App).Assembly.GetName().Version}; safeMode={safeMode}; smokeTest={_smokeTest}");
 
@@ -59,6 +73,7 @@ public partial class App : System.Windows.Application
                 _ = RunSmokeTestAsync(safeMode);
                 return;
             }
+            StartupService.RepairEntry();
             MemoryOptimizer.StartForegroundTracking();
             ThemeManager.StartFollowingSystem();
             _settingsService = new AppSettingsService();
@@ -68,10 +83,13 @@ public partial class App : System.Windows.Application
             CreateTrayIcon();
             _viewModel.SnapshotUpdated += ViewModelOnSnapshotUpdated;
             _viewModel.Start();
+            _instance?.Listen(
+                show: () => Dispatcher.BeginInvoke(ShowWindow),
+                quit: () => Dispatcher.BeginInvoke(ExitApplication));
 
             if (_viewModel.ShowFloatingWidget) _floatingWindow.ShowWidget();
 
-            if (!e.Args.Contains("--background", StringComparer.OrdinalIgnoreCase))
+            if (!background)
             {
                 _window.ShowNearTray();
             }
@@ -97,6 +115,9 @@ public partial class App : System.Windows.Application
                     AppDiagnostics.Write("SMOKE initialized");
                     sampler.Sample();
                     await Task.Delay(250);
+                    // The sensors open in the background; the check is about them too.
+                    for (var tries = 0; sampler.IsStarting && tries < 180; tries++) await Task.Delay(250);
+                    if (sampler.IsStarting) throw new TimeoutException("The hardware layer did not open.");
                     var sample = sampler.Sample();
                     if (sample.Timestamp is null || sample.MemoryTotal == 0 || sample.CpuUsage is null)
                         throw new InvalidOperationException("Basic sample did not contain memory and CPU data.");

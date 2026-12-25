@@ -1,7 +1,9 @@
 using System.ComponentModel;
 using System.Windows;
+using System.Runtime.InteropServices;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using Forms = System.Windows.Forms;
@@ -55,7 +57,7 @@ public partial class FloatingWindow : Window
         if (!IsVisible) Show();
         WindowState = WindowState.Normal;
         UpdateLayout();
-        PlaceOnPointerScreen();
+        if (!RestorePosition()) PlaceOnPointerScreen();
     }
 
     public void AllowClose()
@@ -107,6 +109,7 @@ public partial class FloatingWindow : Window
         _dragOrigin = null;
         ResetDisclosure();
         DragMove();
+        SavePosition();
     }
 
     private void CompactSurface_MouseEnter(object sender, MouseEventArgs e)
@@ -270,6 +273,37 @@ public partial class FloatingWindow : Window
         if (_detailOpen) _resultVisibleUntil = DateTimeOffset.UtcNow.AddSeconds(4);
         ScheduleCollapse();
     }
+
+    // Screen pixels, not WPF units: a unit differs between monitors with different scaling. The
+    // right edge is the fixed one, because the widget grows to the left as readings appear.
+    private void SavePosition()
+    {
+        if (GetWindowRect(new WindowInteropHelper(this).Handle, out var bounds))
+            _viewModel.SaveWidgetPosition(bounds.Right, bounds.Top);
+    }
+
+    private bool RestorePosition()
+    {
+        if (_viewModel.Settings is not { WidgetRight: int right, WidgetTop: int top }) return false;
+        // A monitor may have been unplugged since: only return to a place that can still be seen.
+        if (!Forms.Screen.AllScreens.Any(screen => screen.WorkingArea.Contains(right - 24, top + 12))) return false;
+        var handle = new WindowInteropHelper(this).Handle;
+        if (!GetWindowRect(handle, out var bounds)) return false;
+        const uint noSizeNoOrderNoActivate = 0x0001 | 0x0004 | 0x0010;
+        _positioned = SetWindowPos(handle, IntPtr.Zero, right - (bounds.Right - bounds.Left), top, 0, 0, noSizeNoOrderNoActivate);
+        return _positioned;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativeRect { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetWindowRect(IntPtr window, out NativeRect bounds);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
 
     private void PlaceOnPointerScreen()
     {

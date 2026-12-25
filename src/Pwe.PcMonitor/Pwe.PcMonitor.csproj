@@ -9,7 +9,9 @@
     <Nullable>enable</Nullable>
     <AssemblyName>PwePcMonitor</AssemblyName>
     <RootNamespace>Pwe.PcMonitor</RootNamespace>
-    <Version>0.8.2</Version>
+    <Version>0.9.0</Version>
+    <!-- Keep the product version a plain number: Explorer, the installer and code signing read it. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Authors>PWE Group Pty Ltd</Authors>
     <Company>PWE Group Pty Ltd</Company>
     <Product>PWE PC MONITOR</Product>

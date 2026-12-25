@@ -87,10 +87,12 @@ public partial class MainWindow : Window
         menu.Items.Add(CreateDiagnosticsMenu());
         menu.Items.Add(CreateCheckedItem("Show All Sensors", _viewModel.ShowSensors, () => _viewModel.ToggleSensors()));
         menu.Items.Add(CreateCheckedItem("Show Floating Widget", _viewModel.ShowFloatingWidget, () => ((App)Application.Current).ToggleFloatingWindow()));
+        menu.Items.Add(new Separator());
         menu.Items.Add(CreateCheckedItem("Launch at Login", StartupService.IsEnabled, () => StartupService.SetEnabled(!StartupService.IsEnabled)));
         var optimizeMemory = CreateActionItem("Optimize memory", () => _ = ConfirmAndOptimizeMemoryAsync());
         optimizeMemory.IsEnabled = _viewModel.CanOptimizeMemory;
         menu.Items.Add(optimizeMemory);
+        menu.Items.Add(new Separator());
         menu.Items.Add(CreateActionItem("Get PawnIO installer", ((App)Application.Current).OpenPawnIoInstaller));
         menu.Items.Add(CreateActionItem("Recheck sensor access", ((App)Application.Current).RecheckSensors));
         menu.Items.Add(CreateActionItem("Restart with sensor access", ((App)Application.Current).RestartAsAdministrator));

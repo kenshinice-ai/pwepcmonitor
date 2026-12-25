@@ -16,6 +16,7 @@ public sealed record SensorReading(string Group, string Name, string Type, doubl
 public sealed record CoreReading(string Name, double LoadPercent, double? ClockMhz)
 {
     public double BarHeight => Math.Clamp(LoadPercent, 2, 100) * 0.42;
+    public string Description => ClockMhz is > 0 ? $"{Name} · {LoadPercent:0}% · {ClockMhz / 1000:0.00} GHz" : $"{Name} · {LoadPercent:0}%";
 }
 
 public sealed record SystemSnapshot

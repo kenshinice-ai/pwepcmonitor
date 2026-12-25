@@ -38,6 +38,8 @@ PWE PC MONITOR is the Windows companion to [PWE Monitor](https://github.com/kens
 
 In the focused floating widget, **F2** opens details, **Escape** closes details, and **Ctrl+Shift+M** requests memory optimization. These are window-level, not global shortcuts. Details retain keyboard focus and memory-operation completion feedback stays available for at least four seconds unless explicitly dismissed. Disabling the widget closes its details and background memory actions cannot reopen it.
 
+Version 0.9.0 adds an installer and corrects what some PCs showed. A processor whose name mentions its graphics (many AMD Ryzen laptops) was also counted as a GPU, so the GPU temperature could show the processor's. Without administrator access the CPU no longer reads 0 W, and the THERMALS card says what is missing. Windows readings appear at once while the sensors open. The dashboard has even processor rows, a slim scroll bar and menus that follow the dark theme, and the floating widget returns to where you left it.
+
 Version 0.8.2 changes two pieces of wording and nothing else: the **Optimize memory** confirmation now leads with the warning, and the dashboard footer carries the current house signature, PWE · 天域出品. Sampling, telemetry and memory behaviour are as in 0.8.1.
 
 Version 0.8.1 refined the existing PWE interface using the apple-design principles of immediate feedback, reversible disclosure and readable materials: the compact bar fits the available metrics, hover details fade in and out from their current opacity, buttons expose pressed/keyboard-focus states, and memory results wrap instead of being squeezed beside the action. Windows theme changes apply live in System mode; transparency-off uses opaque surfaces, high contrast uses system colours, and animation-off settles immediately. No new monitoring features or production dependencies are introduced.
@@ -62,21 +64,34 @@ Missing or unsupported measurements are hidden from the dashboard and floating w
 
 Use the repository's [Releases](https://github.com/kenshinice-ai/pwepcmonitor/releases) page. Each release includes:
 
-- `pwe-pc-monitor-win-x64-<version>.zip`, a self-contained Windows x64 build;
-- `pwe-pc-monitor-win-x64-<version>.sha256`, the SHA-256 checksum.
+- `pwe-pc-monitor-win-x64-<version>-setup.exe`, the installer (from 0.9.0);
+- `pwe-pc-monitor-win-x64-<version>.zip`, the same self-contained build without an installer;
+- a `.sha256` file for each, the SHA-256 checksum.
 
 The `Actions` artifact is kept as a short-lived CI diagnostic (7 days). Releases are the stable public download path.
 
 ## Run a packaged build
 
-1. Download the versioned zip from the public Releases page.
-2. Extract the archive to a normal user-writable folder.
+To install:
+
+1. Download `…-setup.exe` from the public Releases page.
+2. Run it and approve the Windows prompt. The app appears in the Start menu as **PWE PC MONITOR**.
+3. Look for the PWE wing in the Windows notification area. Windows may place a new icon in the overflow menu until it is pinned.
+
+To upgrade, run the newer setup file. It asks the running copy to quit and keeps your settings.
+To uninstall, use **Windows Settings → Apps**. This also removes **Launch at Login**. Your settings and logs stay in `%LOCALAPPDATA%\PWE\PC Monitor`; delete that folder if you do not want them.
+
+To run without installing:
+
+1. Download the Release zip.
+2. Extract it to a normal user-writable folder.
 3. Run `PwePcMonitor.exe`.
-4. Look for the PWE wing in the Windows notification area. Windows may place a new icon in the overflow menu until it is pinned.
 
-The published artifact is self-contained and does not require a separate .NET installation.
+Only one copy runs at a time in a Windows session. Starting the app again opens the dashboard of the copy that already runs.
 
-If Windows SmartScreen shows an unknown-publisher warning, choose **More info** and verify that the file came from the PWE PC MONITOR GitHub Release. The first public builds are not Authenticode-signed yet.
+Both downloads are self-contained and do not require a separate .NET installation.
+
+If Windows SmartScreen shows an unknown-publisher warning, choose **More info** and verify that the file came from the PWE PC MONITOR GitHub Release. Releases are not code-signed yet; see [Code signing policy](#code-signing-policy).
 
 If a machine has a hardware-specific sensor problem, start `PwePcMonitor.exe --safe-mode` once. Safe mode keeps the dashboard and Windows-native CPU, memory, disk, network, battery and process readings while skipping enhanced sensor-driver access. The app writes startup and sampling diagnostics to `%LOCALAPPDATA%\PWE\PC Monitor\logs\latest.log`.
 
@@ -108,6 +123,15 @@ dotnet build PwePcMonitor.slnx --configuration Release
 
 The publish output is written to `artifacts/win-x64`; the zip and checksum are written to `artifacts/`.
 
+To build the installer, install [Inno Setup](https://jrsoftware.org/isinfo.php) 6.5 or later, then run:
+
+```powershell
+./scripts/build-installer.ps1
+./scripts/test-installer.ps1
+```
+
+The second script installs, starts, upgrades and uninstalls a separate test copy. It does not touch an installed PWE PC MONITOR.
+
 ## Architecture
 
 ```text
@@ -121,10 +145,12 @@ src/Pwe.PcMonitor/
     SensorAccessService    explicit official PawnIO link, elevation and recheck flow
     ThemeManager          brand palette and system theme selection
     StartupService        current-user launch-at-login entry
+    AppInstance           one copy per session; show and quit signals
   ViewModels/             sampling loop, history and formatted UI state
   Controls/               lightweight sparkline renderer
   App.*                   tray lifecycle and dynamic icon
   MainWindow.*            dashboard and settings surface
+installer/PwePcMonitor.iss  Inno Setup installer
 ```
 
 The application runs as the signed-in user (`asInvoker`). It does not contain a privileged helper, does not write fan controls, and does not transmit telemetry.
@@ -152,6 +178,17 @@ earned a place on your desktop, [pwestudio.site/support](https://pwestudio.site/
 give something back — one page for every free PWE tool. The most useful thing is often a report from
 hardware we do not have: open an issue with what **Settings → Sensor diagnostics** shows. The same
 links are at the bottom of the Settings menu.
+
+## Code signing policy
+
+Releases are not code-signed yet. We are applying to the SignPath Foundation. If it accepts the project, releases will carry this line: "Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org)".
+
+- Committer, reviewer and approver: [kenshinice-ai](https://github.com/kenshinice-ai).
+- GitHub Actions builds every release from this repository, and a person approves each one.
+
+## Privacy
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it. It opens a web page only when you choose a link in its menu.
 
 ## Licences and brand
 

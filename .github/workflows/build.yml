@@ -45,6 +45,24 @@ jobs:
         shell: pwsh
         run: ./scripts/build-windows.ps1 -Runtime win-x64 -PackageVersion "${{ github.ref_name }}"
 
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path -LiteralPath $iscc)) {
+            choco install innosetup --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup could not be installed" }
+          }
+          $zip = Get-ChildItem -LiteralPath artifacts -Filter "*.zip" | Select-Object -First 1
+          ./scripts/build-installer.ps1 -OutputName "$($zip.BaseName)-setup"
+
+      - name: Install, start, upgrade and uninstall
+        shell: pwsh
+        run: |
+          ./scripts/test-installer.ps1
+          $setup = Get-ChildItem -LiteralPath artifacts -Filter "*-setup.exe" | Select-Object -First 1
+          ./scripts/test-release-installer.ps1 -Setup $setup.FullName
+
       - name: Smoke test the published EXE
         shell: pwsh
         run: |
@@ -86,6 +104,7 @@ jobs:
           name: pwe-pc-monitor-win-x64
           path: |
             artifacts/pwe-pc-monitor-win-x64-*.zip
+            artifacts/pwe-pc-monitor-win-x64-*-setup.exe
             artifacts/pwe-pc-monitor-win-x64-*.sha256
             artifacts/smoke-*.log
             artifacts/widget-*.png
@@ -115,17 +134,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $zip = Get-ChildItem -LiteralPath release-assets -Filter "*.zip" | Select-Object -First 1
-          $checksum = Get-ChildItem -LiteralPath release-assets -Filter "*.sha256" | Select-Object -First 1
-          if ($null -eq $zip -or $null -eq $checksum) {
-            throw "The packaged zip and SHA-256 file were not downloaded."
+          $setup = Get-ChildItem -LiteralPath release-assets -Filter "*-setup.exe" | Select-Object -First 1
+          $checksums = @(Get-ChildItem -LiteralPath release-assets -Filter "*.sha256")
+          if ($null -eq $zip -or $null -eq $setup -or $checksums.Count -ne 2) {
+            throw "The zip, the installer and their two SHA-256 files were not all downloaded."
           }
+          $assets = @($setup.FullName, $zip.FullName) + $checksums.FullName
           $notes = Join-Path $PWD "release-notes.md"
           @"
           PWE PC MONITOR $env:GITHUB_REF_NAME
 
-          Self-contained Windows x64 build. Extract the zip and run PwePcMonitor.exe.
-          0.8.2 changes wording only. The Optimize memory confirmation leads with the warning: do not run it while a background app is doing time-sensitive work. The dashboard footer carries the current house signature, PWE · 天域出品. Sampling, telemetry and memory behaviour are unchanged from 0.8.1.
-          From 0.8.1: reversible hover details, compact width that follows readable metrics, clearer metric tiles, readable memory feedback, and immediate pressed/keyboard-focus states.
+          Self-contained Windows x64 build. Run the setup file to install, or extract the zip and run PwePcMonitor.exe.
+          New in 0.9.0: an installer with a Start menu entry, upgrades in place and an uninstaller. Your settings are kept.
+          Fixed: a processor whose name mentions its graphics (many AMD Ryzen laptops) was counted as a GPU, so the GPU temperature could show the CPU's. Without administrator access the CPU no longer reads 0 W, and the app says what is missing.
+          Opening the app twice now shows the one already running. Windows readings appear at once while the sensors start. The floating widget returns to where you left it.
+          The dashboard has even processor rows, a slim scroll bar, level graphs, and menus and tooltips that follow the dark theme.
+          The Settings menu links to the source code and to the one support page for every free PWE tool; nothing is locked, and the app never asks.
           Windows transparency, animation and high-contrast preferences are respected; system theme changes apply without a restart. Existing telemetry and manual memory semantics are unchanged.
           Storage capacity now explicitly describes the system volume; unmatched physical-disk temperatures and rates remain in sensor diagnostics instead of being mixed into that card.
           No separate .NET installation is required. Hardware monitoring is read-only; optional manual memory optimization trims eligible session-process working sets. There is no fan control.
@@ -133,12 +157,12 @@ jobs:
           GPU temperature sources use the installed NVIDIA NVAPI, AMD ADL or Intel IGCL driver backend through LibreHardwareMonitor; no vendor DLLs are bundled.
           PawnIO is optional and is not bundled; the app provides an explicit official installer link and sensor recheck action when a machine needs it.
 
-          Verify the download with the accompanying SHA-256 file.
+          Verify each download with its SHA-256 file.
           "@ | Set-Content -LiteralPath $notes -Encoding utf8
           gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -eq 0) {
-            gh release upload $env:GITHUB_REF_NAME $zip.FullName $checksum.FullName --repo $env:GITHUB_REPOSITORY --clobber
+            gh release upload $env:GITHUB_REF_NAME $assets --repo $env:GITHUB_REPOSITORY --clobber
           }
           else {
-            gh release create $env:GITHUB_REF_NAME $zip.FullName $checksum.FullName --repo $env:GITHUB_REPOSITORY --verify-tag --title "PWE PC MONITOR $env:GITHUB_REF_NAME" --notes-file $notes
+            gh release create $env:GITHUB_REF_NAME $assets --repo $env:GITHUB_REPOSITORY --verify-tag --title "PWE PC MONITOR $env:GITHUB_REF_NAME" --notes-file $notes
           }

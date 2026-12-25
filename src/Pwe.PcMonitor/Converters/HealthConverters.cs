@@ -35,7 +35,9 @@ public sealed class BooleanToVisibilityConverter : IValueConverter
     {
         var visible = value is true;
         if (string.Equals(parameter?.ToString(), "Invert", StringComparison.OrdinalIgnoreCase)) visible = !visible;
-        return visible ? Visibility.Visible : Visibility.Collapsed;
+        // "Hidden" keeps the line's height, so neighbouring columns stay level.
+        var keepSpace = string.Equals(parameter?.ToString(), "Hidden", StringComparison.OrdinalIgnoreCase);
+        return visible ? Visibility.Visible : keepSpace ? Visibility.Hidden : Visibility.Collapsed;
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) => Binding.DoNothing;

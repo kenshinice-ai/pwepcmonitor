@@ -62,6 +62,8 @@ try {
     }
     Assert (@(Get-Copy).Count -eq 1) "One copy runs"
 
+    # A fresh account has no Run key yet.
+    if (-not (Test-Path $runKey)) { New-Item $runKey | Out-Null }
     Set-ItemProperty $runKey "PWE PC MONITOR" "`"$exe`" --background"
     Assert ((Install "0.0.2") -eq 0) "Upgrades over the running copy"
     Assert (@(Get-Copy).Count -eq 0) "The running copy quit first"

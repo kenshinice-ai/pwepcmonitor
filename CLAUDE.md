@@ -38,4 +38,5 @@ Do not rewrite old docs in bulk. Tidy a section by these rules when you change i
 | Sensor diagnostics | The menu that lists channels the hardware or driver did not expose, and the selected GPU source. | Settings diagnostics |
 | estimated working-set reduction | The figure that **Optimize memory** reports after a trim. It is an estimate. | free RAM, free memory |
 | Release zip | `pwe-pc-monitor-win-x64-<version>.zip` on a GitHub Release. The public download. | published artifact, artifact |
-| Actions artifact | The CI upload kept for 30 days for diagnostics. Not a public download. | artifact (alone) |
+| installer | `pwe-pc-monitor-win-x64-<version>-setup.exe` on a GitHub Release. Built from `installer/PwePcMonitor.iss`. | setup package, MSI |
+| Actions artifact | The CI upload kept for 7 days for diagnostics. Not a public download. | artifact (alone) |

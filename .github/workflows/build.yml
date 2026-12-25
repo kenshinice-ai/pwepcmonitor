@@ -58,7 +58,10 @@ jobs:
 
       - name: Install, start, upgrade and uninstall
         shell: pwsh
-        run: ./scripts/test-installer.ps1
+        run: |
+          ./scripts/test-installer.ps1
+          $setup = Get-ChildItem -LiteralPath artifacts -Filter "*-setup.exe" | Select-Object -First 1
+          ./scripts/test-release-installer.ps1 -Setup $setup.FullName
 
       - name: Smoke test the published EXE
         shell: pwsh

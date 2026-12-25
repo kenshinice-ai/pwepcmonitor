@@ -53,6 +53,17 @@ internal static class Program
         Check(double.IsNaN(vm.CpuHistory.Last()) && double.IsNaN(vm.GpuHistory.Last()), "History gaps are not zeros");
         apply.Invoke(vm, [new SystemSnapshot { CpuUsage = 0 }]);
         Check(vm.HasCpuUsage && vm.CpuValue == "0%", "Recovered zero CPU visible");
+        apply.Invoke(vm, [new SystemSnapshot { Timestamp = DateTimeOffset.Now, GpuTemperature = 50, TemperatureStatus = "CPU temperature unavailable · try administrator access" }]);
+        Check(vm.NeedsElevation && !vm.NeedsPawnIo && vm.HasThermalCard, "Missing CPU temperature offers the elevated restart");
+        apply.Invoke(vm, [new SystemSnapshot { Timestamp = DateTimeOffset.Now, TemperatureStatus = "CPU/GPU temperatures unavailable · PawnIO may be required; administrator mode alone is not enough" }]);
+        Check(vm.NeedsPawnIo && !vm.NeedsElevation, "Missing driver offers PawnIO, not a restart that would not help");
+        apply.Invoke(vm, [new SystemSnapshot { Timestamp = DateTimeOffset.Now, CpuTemperature = 60, CpuTemperatureMax = 60, TemperatureStatus = "try administrator access" }]);
+        Check(!vm.HasCpuTemperatureHint, "No hint once the CPU temperature reads");
+        foreach (var (threads, columns) in new[] { (4, 8), (12, 12), (16, 16), (24, 12), (32, 16) })
+        {
+            apply.Invoke(vm, [new SystemSnapshot { Cores = Enumerable.Range(1, threads).Select(i => new CoreReading($"Core {i}", 10, null)).ToArray() }]);
+            Check(vm.CoreColumns == columns, $"{threads} threads fill even rows");
+        }
         var widget = new FloatingWindow(vm);
         typeof(FloatingWindow).GetMethod("SetDetailOpen", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(widget, [true]);
         var popup = (Popup)widget.FindName("DetailPopup");

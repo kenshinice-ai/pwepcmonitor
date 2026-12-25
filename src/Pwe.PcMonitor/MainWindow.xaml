@@ -43,8 +43,11 @@
                 </Border>
             </Grid>
 
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer Grid.Row="1" Style="{StaticResource OverlayScrollViewerStyle}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="21,0,21,21">
+                    <TextBlock Text="{Binding SampleNotice}" Style="{StaticResource MutedTextStyle}" FontSize="12"
+                               HorizontalAlignment="Center" Margin="0,8,0,21"
+                               Visibility="{Binding HasCurrentSample, Converter={StaticResource BoolVisibility}, ConverterParameter=Invert}" />
                     <Border Style="{StaticResource CardStyle}" Margin="0,0,0,13">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -69,7 +72,8 @@
                                 <TextBlock Text="{Binding CpuValue}" Style="{StaticResource HeroValueStyle}"
                                            Foreground="{Binding CpuHealth, Converter={StaticResource HealthBrush}}" />
                                 <TextBlock Text="{Binding CpuSub}" Style="{StaticResource MutedTextStyle}" TextTrimming="CharacterEllipsis"
-                                           Visibility="{Binding HasCpuSub, Converter={StaticResource BoolVisibility}}" />
+                                           ToolTip="{Binding CpuSub}"
+                                           Visibility="{Binding HasCpuSub, Converter={StaticResource BoolVisibility}, ConverterParameter=Hidden}" />
                                 <controls:Sparkline Values="{Binding CpuHistory}" Ceiling="100" Height="25" Margin="0,10,0,0"
                                                     Stroke="{Binding CpuHealth, Converter={StaticResource HealthBrush}}" />
                             </StackPanel>
@@ -92,7 +96,8 @@
                                            Foreground="{Binding GpuHealth, Converter={StaticResource HealthBrush}}"
                                            Visibility="{Binding HasGpuUsage, Converter={StaticResource BoolVisibility}}" />
                                 <TextBlock Text="{Binding GpuSub}" Style="{StaticResource MutedTextStyle}" TextTrimming="CharacterEllipsis"
-                                           Visibility="{Binding HasGpuSub, Converter={StaticResource BoolVisibility}}" />
+                                           ToolTip="{Binding GpuSub}"
+                                           Visibility="{Binding HasGpuSub, Converter={StaticResource BoolVisibility}, ConverterParameter=Hidden}" />
                                 <controls:Sparkline Values="{Binding GpuHistory}" Ceiling="100" Height="25" Margin="0,10,0,0"
                                                     Stroke="{Binding GpuHealth, Converter={StaticResource HealthBrush}}"
                                                     Visibility="{Binding HasGpuUsage, Converter={StaticResource BoolVisibility}}" />
@@ -117,7 +122,7 @@
                                 <TextBlock Text="{Binding PowerValue}" Style="{StaticResource HeroValueStyle}"
                                            Foreground="{Binding PowerHealth, Converter={StaticResource HealthBrush}}"
                                            Visibility="{Binding HasPowerData, Converter={StaticResource BoolVisibility}}" />
-                                <TextBlock Text="{Binding PowerSub}" Style="{StaticResource MutedTextStyle}" TextTrimming="CharacterEllipsis"
+                                <TextBlock Text="{Binding PowerSplit}" Style="{StaticResource MutedTextStyle}" TextTrimming="CharacterEllipsis" ToolTip="{Binding PowerSub}"
                                            Visibility="{Binding HasPowerSub, Converter={StaticResource BoolVisibility}}" />
                                 <controls:Sparkline Values="{Binding PowerHistory}" Ceiling="300" Height="25" Margin="0,10,0,0"
                                                     Stroke="{Binding PowerHealth, Converter={StaticResource HealthBrush}}"
@@ -133,13 +138,14 @@
                                 <TextBlock Text="{Binding Snapshot.ProcessorName}" Style="{StaticResource MutedTextStyle}"
                                            DockPanel.Dock="Right" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" MaxWidth="245" />
                             </DockPanel>
-                            <ItemsControl ItemsSource="{Binding Cores}">
+                            <ItemsControl ItemsSource="{Binding Cores}" MinHeight="45">
                                 <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                    <!-- One row up to 16 threads, two even rows above that. -->
+                                    <ItemsPanelTemplate><UniformGrid Columns="{Binding CoreColumns}" Margin="-2,0,-2,-5" /></ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Grid Width="18" Height="45" Margin="0,0,5,0" ToolTip="{Binding Name}">
+                                        <Grid Height="45" Margin="2,0,2,5" ToolTip="{Binding Description}">
                                             <Border Background="{DynamicResource RailBrush}" CornerRadius="3" />
                                             <Border Background="{DynamicResource AccentBrush}" CornerRadius="3"
                                                     Height="{Binding BarHeight}" VerticalAlignment="Bottom" />
@@ -154,7 +160,7 @@
                           Visibility="{Binding HasThermalOrMemoryData, Converter={StaticResource BoolVisibility}}">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="13" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                         <Border Grid.Column="0"
-                                Visibility="{Binding HasThermalReadings, Converter={StaticResource BoolVisibility}}">
+                                Visibility="{Binding HasThermalCard, Converter={StaticResource BoolVisibility}}">
                             <Border.Style>
                                 <Style TargetType="Border" BasedOn="{StaticResource CardStyle}">
                                     <Setter Property="Grid.ColumnSpan" Value="1" />
@@ -172,6 +178,17 @@
                                 <Grid Margin="0,3" Visibility="{Binding HasGpuTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="GPU" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding GpuTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{Binding GpuHealth, Converter={StaticResource HealthBrush}}" /></Grid>
                                 <Grid Margin="0,3" Visibility="{Binding HasMotherboardTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="CHIPSET" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding MotherboardTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
                                 <Grid Margin="0,3" Visibility="{Binding HasDiskTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="SSD" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding DiskTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{Binding DiskHealth, Converter={StaticResource HealthBrush}}" /></Grid>
+                                <TextBlock Text="{Binding CpuTemperatureHint}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,5,0,0"
+                                           Visibility="{Binding HasCpuTemperatureHint, Converter={StaticResource BoolVisibility}}" />
+                                <Button Content="Restart with access" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Left" Margin="-9,5,0,0"
+                                        ToolTip="Restart as administrator to read protected sensors" Click="RestartElevated_Click"
+                                        Visibility="{Binding NeedsElevation, Converter={StaticResource BoolVisibility}}" />
+                                <Button Content="Get PawnIO" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Left" Margin="-9,5,0,0"
+                                        ToolTip="Open the official PawnIO download in your browser" Click="PawnIoInstaller_Click"
+                                        Visibility="{Binding NeedsPawnIo, Converter={StaticResource BoolVisibility}}" />
+                                <Button Content="Recheck sensors" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Left" Margin="-9,0,0,0"
+                                        Click="RecheckSensors_Click"
+                                        Visibility="{Binding NeedsPawnIo, Converter={StaticResource BoolVisibility}}" />
                             </StackPanel>
                         </Border>
                         <Border Visibility="{Binding HasMemoryData, Converter={StaticResource BoolVisibility}}">
@@ -180,7 +197,7 @@
                                     <Setter Property="Grid.Column" Value="2" />
                                     <Setter Property="Grid.ColumnSpan" Value="1" />
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding HasThermalReadings}" Value="False">
+                                        <DataTrigger Binding="{Binding HasThermalCard}" Value="False">
                                             <Setter Property="Grid.Column" Value="0" />
                                             <Setter Property="Grid.ColumnSpan" Value="3" />
                                         </DataTrigger>
@@ -369,8 +386,11 @@
                         <RadioButton x:Name="Refresh3" Content="3s" GroupName="Refresh" Tag="3" Style="{StaticResource RefreshRadioStyle}" Click="Refresh_Click" />
                         <RadioButton x:Name="Refresh5" Content="5s" GroupName="Refresh" Tag="5" Style="{StaticResource RefreshRadioStyle}" Click="Refresh_Click" />
                     </StackPanel>
-                    <Button x:Name="SettingsButton" Content="☷" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Right"
-                            FontSize="18" ToolTip="Settings" Click="SettingsButton_Click" />
+                    <Button x:Name="SettingsButton" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Right"
+                            ToolTip="Settings" AutomationProperties.Name="Settings" Click="SettingsButton_Click">
+                        <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                    </Button>
                 </Grid>
             </Border>
         </Grid>

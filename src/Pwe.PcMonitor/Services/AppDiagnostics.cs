@@ -8,6 +8,7 @@ namespace Pwe.PcMonitor.Services;
 /// </summary>
 public static class AppDiagnostics
 {
+    private const long MaximumLogBytes = 1024 * 1024;
     private static readonly object Gate = new();
 
     public static string LogPath
@@ -27,6 +28,10 @@ public static class AppDiagnostics
             {
                 var path = LogPath;
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                // A sensor that fails on every sample would otherwise grow the log for as long as the
+                // monitor runs. Keep the last full file beside the current one.
+                if (new FileInfo(path) is { Exists: true, Length: > MaximumLogBytes })
+                    File.Move(path, Path.Combine(Path.GetDirectoryName(path)!, "previous.log"), overwrite: true);
                 File.AppendAllText(path, $"[{DateTimeOffset.Now:O}] {message}{Environment.NewLine}", Encoding.UTF8);
             }
         }

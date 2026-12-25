@@ -17,12 +17,12 @@
             <Setter Property="CornerRadius" Value="10" />
             <Setter Property="Background" Value="{DynamicResource WidgetTileBrush}" />
         </Style>
-        <Style x:Key="WidgetLabelStyle" TargetType="TextBlock">
+        <Style x:Key="WidgetLabelStyle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource WidgetMutedBrush}" />
         </Style>
-        <Style x:Key="WidgetSubStyle" TargetType="TextBlock">
+        <Style x:Key="WidgetSubStyle" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
             <Setter Property="FontSize" Value="11" />
             <Setter Property="Foreground" Value="{DynamicResource WidgetMutedBrush}" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />

@@ -8,6 +8,7 @@ public sealed class SystemSampler : IDisposable
     private readonly WindowsMetricsReader _windows = new();
     private readonly bool _enableEnhancedSensors;
     private Computer? _computer;
+    private bool _basicSampleTaken;
     private bool _hardwareAttempted;
     private bool _hardwareInventoryLogged;
     private bool _gpuProviderLogged;
@@ -27,7 +28,12 @@ public sealed class SystemSampler : IDisposable
         try
         {
             var basic = _windows.Read();
-            var hardware = _enableEnhancedSensors ? ReadHardware() : new HardwareMetrics();
+            // Opening the hardware layer can take several seconds (6 s measured on a Ryzen 9 5900HX
+            // with PawnIO, 2026-12-25). Show what Windows already knows first.
+            var basicOnly = !_enableEnhancedSensors || !_basicSampleTaken;
+            if (!_basicSampleTaken && _enableEnhancedSensors) _hardwareStatus = "Enhanced sensors starting";
+            _basicSampleTaken = true;
+            var hardware = basicOnly ? new HardwareMetrics() : ReadHardware();
 
             return new SystemSnapshot
             {
@@ -143,6 +149,9 @@ public sealed class SystemSampler : IDisposable
                     var unit = UnitFor(type);
                     sensors.Add(new SensorReading(hardware.Name, name, type, value, unit));
                     if (type == "Temperature" && value is <= -20 or >= 150) continue;
+                    // Without administrator access the processor's registers read back as zero. A
+                    // running CPU is never at 0 °C or 0 W, so that is a missing channel, not a value.
+                    if (isCpu && type is "Temperature" or "Power" && value <= 0) continue;
 
                     if (type == "Fan")
                     {
@@ -387,13 +396,8 @@ public sealed class SystemSampler : IDisposable
         source?.Contains("ADL", StringComparison.OrdinalIgnoreCase) == true ||
         source?.Contains("IGCL", StringComparison.OrdinalIgnoreCase) == true;
 
-    private static bool IsGpuHardware(IHardware hardware)
-    {
-        var type = hardware.HardwareType.ToString();
-        return type.StartsWith("Gpu", StringComparison.OrdinalIgnoreCase) ||
-               hardware.Name.Contains("GPU", StringComparison.OrdinalIgnoreCase) ||
-               hardware.Name.Contains("Graphics", StringComparison.OrdinalIgnoreCase);
-    }
+    private static bool IsGpuHardware(IHardware hardware) =>
+        GpuTemperatureProvider.IsGpu(hardware.HardwareType.ToString(), hardware.Name);
 
     private static bool IsCpuTemperatureSensor(IHardware hardware, string name)
     {
@@ -443,7 +447,7 @@ public sealed class SystemSampler : IDisposable
         var candidate = hardware
             .SelectMany(item => item.Sensors.Select(sensor => (Hardware: item, Sensor: sensor)))
             .FirstOrDefault(item => item.Sensor.SensorType.ToString() == "Temperature" &&
-                item.Sensor.Value is > -20 and < 150 &&
+                item.Sensor.Value is < 150 && item.Sensor.Value > (isCpu ? 0 : -20) &&
                 (isCpu
                     ? IsCpuTemperatureSensor(item.Hardware, item.Sensor.Name) &&
                       (item.Sensor.Name.Contains("Package", StringComparison.OrdinalIgnoreCase) ||

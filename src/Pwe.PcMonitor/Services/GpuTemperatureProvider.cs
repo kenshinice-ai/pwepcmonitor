@@ -35,9 +35,20 @@ internal sealed record GpuTemperatureResult(
 /// </summary>
 internal static class GpuTemperatureProvider
 {
+    /// <summary>
+    /// A processor can carry its graphics in its name ("AMD Ryzen 9 5900HX with Radeon Graphics").
+    /// It is still the processor: the integrated GPU is a hardware entry of its own.
+    /// </summary>
+    public static bool IsGpu(string hardwareType, string hardwareName) =>
+        !hardwareType.Equals("Cpu", StringComparison.OrdinalIgnoreCase) &&
+        (hardwareType.StartsWith("Gpu", StringComparison.OrdinalIgnoreCase) ||
+         hardwareName.Contains("GPU", StringComparison.OrdinalIgnoreCase) ||
+         hardwareName.Contains("Graphics", StringComparison.OrdinalIgnoreCase));
+
     public static GpuVendor Detect(IHardware hardware)
     {
         var type = hardware.HardwareType.ToString();
+        if (type.Equals("Cpu", StringComparison.OrdinalIgnoreCase)) return GpuVendor.Unknown;
         if (type.Equals("GpuNvidia", StringComparison.OrdinalIgnoreCase)) return GpuVendor.Nvidia;
         if (type.Equals("GpuAmd", StringComparison.OrdinalIgnoreCase)) return GpuVendor.Amd;
         if (type.Equals("GpuIntel", StringComparison.OrdinalIgnoreCase)) return GpuVendor.Intel;

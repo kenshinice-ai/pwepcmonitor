@@ -13,6 +13,9 @@ public static class SensorAccessService
     public const string GuideUrl = "https://github.com/namazso/PawnIO.Setup/releases";
     public const string InstallerUrl = "https://github.com/namazso/PawnIO.Setup/releases/latest/download/PawnIO_setup.exe";
 
+    /// <summary>Tells the elevated copy to wait for this one to leave (AppInstance).</summary>
+    public const string AfterRestartArgument = "--after-restart";
+
     public static bool IsPawnIoInstalled
     {
         get
@@ -55,6 +58,7 @@ public static class SensorAccessService
             Process.Start(new ProcessStartInfo
             {
                 FileName = executable,
+                Arguments = AfterRestartArgument,
                 WorkingDirectory = AppContext.BaseDirectory,
                 UseShellExecute = true,
                 Verb = "runas"

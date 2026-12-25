@@ -191,7 +191,9 @@ public sealed class SystemSampler : IDisposable
                     else if (isCpu && type == "Load")
                     {
                         if (name.Contains("Total", StringComparison.OrdinalIgnoreCase)) cpuTotal = value;
-                        else if (name.Contains("Core", StringComparison.OrdinalIgnoreCase))
+                        // "CPU Core Max" is a summary of the others, not one more core.
+                        else if (name.Contains("Core", StringComparison.OrdinalIgnoreCase) &&
+                                 !name.Contains("Max", StringComparison.OrdinalIgnoreCase))
                         {
                             var clock = FindMatchingClock(hardware.Sensors, name);
                             cores.Add(new CoreReading(name, value, clock));

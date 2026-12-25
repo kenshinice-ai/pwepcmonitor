@@ -115,6 +115,9 @@ public partial class App : System.Windows.Application
                     AppDiagnostics.Write("SMOKE initialized");
                     sampler.Sample();
                     await Task.Delay(250);
+                    // The sensors open in the background; the check is about them too.
+                    for (var tries = 0; sampler.IsStarting && tries < 180; tries++) await Task.Delay(250);
+                    if (sampler.IsStarting) throw new TimeoutException("The hardware layer did not open.");
                     var sample = sampler.Sample();
                     if (sample.Timestamp is null || sample.MemoryTotal == 0 || sample.CpuUsage is null)
                         throw new InvalidOperationException("Basic sample did not contain memory and CPU data.");

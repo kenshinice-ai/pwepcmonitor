@@ -8,9 +8,10 @@ public sealed class AppSettingsService
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
     private readonly string _path;
 
-    public AppSettingsService()
+    /// <param name="directory">Tests only: keeps them away from the person's settings.</param>
+    public AppSettingsService(string? directory = null)
     {
-        var directory = Path.Combine(
+        directory ??= Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "PWE", "PC Monitor");
         Directory.CreateDirectory(directory);

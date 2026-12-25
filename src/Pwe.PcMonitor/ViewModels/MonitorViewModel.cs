@@ -81,6 +81,8 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     public string PowerSplit => JoinAvailable(
         Snapshot.CpuPowerWatts is double cpu ? $"CPU {cpu:0}" : null,
         Snapshot.GpuPowerWatts is double gpu ? $"GPU {gpu:0}" : null);
+    public bool HasHeadlineData => HasCpuData || HasGpuOrPowerData;
+    public bool HasCores => Cores.Count > 0;
     public int CoreColumns => Cores.Count > 16 ? (Cores.Count + 1) / 2 : Math.Max(8, Cores.Count);
     public string SampleNotice => Snapshot.SensorStatus == new SystemSnapshot().SensorStatus ? "Reading sensors…" : Snapshot.SensorStatus;
     private bool CpuTemperatureMissing => HasCurrentSample && !HasCpuAverageTemperature && !HasCpuMaxTemperature;
@@ -321,8 +323,8 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
 
             try
             {
-                // The first sample carries the Windows readings only; go straight on to the sensors.
-                await Task.Delay(TimeSpan.FromSeconds(firstSample ? 0.3 : _settings.RefreshSeconds), cancellationToken);
+                // CPU load needs two samples, and the sensors open in the background: look again soon.
+                await Task.Delay(TimeSpan.FromSeconds(firstSample || _sampler.IsStarting ? 0.5 : _settings.RefreshSeconds), cancellationToken);
                 firstSample = false;
             }
             catch (OperationCanceledException)
@@ -343,6 +345,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         Push(_gpuHistory, next.GpuUsage);
         Push(_powerHistory, CombinedPower);
         OnPropertyChanged(nameof(CoreColumns));
+        OnPropertyChanged(nameof(HasCores));
         OnPropertyChanged(nameof(CpuHistory));
         OnPropertyChanged(nameof(GpuHistory));
         OnPropertyChanged(nameof(PowerHistory));
@@ -363,7 +366,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     {
         foreach (var name in new[]
         {
-            nameof(SampleNotice), nameof(PowerSplit), nameof(NeedsElevation), nameof(NeedsPawnIo), nameof(CpuTemperatureHint), nameof(HasCpuTemperatureHint), nameof(HasThermalCard),
+            nameof(HasHeadlineData), nameof(SampleNotice), nameof(PowerSplit), nameof(NeedsElevation), nameof(NeedsPawnIo), nameof(CpuTemperatureHint), nameof(HasCpuTemperatureHint), nameof(HasThermalCard),
             nameof(HasCurrentSample), nameof(HasCpuData), nameof(HasCpuUsage), nameof(HasNetworkDown), nameof(HasNetworkUp), nameof(CompactSecondaryDescription),
             nameof(MachineSummary), nameof(SensorStatus), nameof(CpuValue), nameof(CpuSub), nameof(GpuValue), nameof(GpuSub),
             nameof(CombinedPower), nameof(PowerValue), nameof(PowerSub), nameof(CompactSecondaryLabel), nameof(CompactSecondaryValue), nameof(CompactSecondarySub), nameof(CompactSecondaryHealth), nameof(HasCompactSecondary), nameof(HasCompactSecondarySub), nameof(HasCompactGpu), nameof(HasCompactBattery), nameof(HasCompactPower), nameof(CpuAverageTemperature), nameof(CpuMaxTemperature),
@@ -479,6 +482,6 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         if (_memoryTask is not null) await _memoryTask;
         _cancellation?.Dispose();
         _cancellation = null;
-        _sampler.Dispose();
+        await Task.Run(_sampler.Dispose).ConfigureAwait(false);
     }
 }

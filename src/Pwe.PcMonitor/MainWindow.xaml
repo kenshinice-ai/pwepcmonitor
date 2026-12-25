@@ -48,7 +48,8 @@
                     <TextBlock Text="{Binding SampleNotice}" Style="{StaticResource MutedTextStyle}" FontSize="12"
                                HorizontalAlignment="Center" Margin="0,8,0,21"
                                Visibility="{Binding HasCurrentSample, Converter={StaticResource BoolVisibility}, ConverterParameter=Invert}" />
-                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,13">
+                    <Border Style="{StaticResource CardStyle}" Margin="0,0,0,13"
+                            Visibility="{Binding HasHeadlineData, Converter={StaticResource BoolVisibility}}">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -138,7 +139,9 @@
                                 <TextBlock Text="{Binding Snapshot.ProcessorName}" Style="{StaticResource MutedTextStyle}"
                                            DockPanel.Dock="Right" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" MaxWidth="245" />
                             </DockPanel>
-                            <ItemsControl ItemsSource="{Binding Cores}" MinHeight="45">
+                            <TextBlock Text="{Binding SensorStatus}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" MinHeight="45"
+                                       Visibility="{Binding HasCores, Converter={StaticResource BoolVisibility}, ConverterParameter=Invert}" />
+                            <ItemsControl ItemsSource="{Binding Cores}" Visibility="{Binding HasCores, Converter={StaticResource BoolVisibility}}">
                                 <ItemsControl.ItemsPanel>
                                     <!-- One row up to 16 threads, two even rows above that. -->
                                     <ItemsPanelTemplate><UniformGrid Columns="{Binding CoreColumns}" Margin="-2,0,-2,-5" /></ItemsPanelTemplate>

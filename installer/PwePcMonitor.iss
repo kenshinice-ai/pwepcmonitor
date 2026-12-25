@@ -127,19 +127,21 @@ end;
   icons in the notification area. *)
 function RunningCopies(OnlyOurs: Boolean): Integer;
 var
-  Service, Found: Variant;
+  Locator, Service, Found, Item: Variant;
   Path: String;
   I: Integer;
 begin
   Result := 0;
   try
-    Service := CreateOleObject('WbemScripting.SWbemLocator').ConnectServer('.', 'root\cimv2');
+    Locator := CreateOleObject('WbemScripting.SWbemLocator');
+    Service := Locator.ConnectServer('.', 'root\cimv2');
     Found := Service.ExecQuery('SELECT ExecutablePath FROM Win32_Process WHERE Name = "{#AppExe}"');
     for I := 0 to Found.Count - 1 do
     begin
       Path := '';
-      if not VarIsNull(Found.ItemIndex(I).ExecutablePath) then
-        Path := Found.ItemIndex(I).ExecutablePath;
+      Item := Found.ItemIndex(I);
+      if not VarIsNull(Item.ExecutablePath) then
+        Path := Item.ExecutablePath;
       if not OnlyOurs or (CompareText(Path, ExpandConstant('{app}\{#AppExe}')) = 0) then
         Result := Result + 1;
     end;

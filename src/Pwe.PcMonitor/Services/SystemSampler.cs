@@ -8,7 +8,7 @@ public sealed class SystemSampler : IDisposable
     private readonly WindowsMetricsReader _windows = new();
     private readonly bool _enableEnhancedSensors;
     private Computer? _computer;
-    private bool _basicSampleTaken;
+    private Task? _opening;
     private bool _hardwareAttempted;
     private bool _hardwareInventoryLogged;
     private bool _gpuProviderLogged;
@@ -28,12 +28,7 @@ public sealed class SystemSampler : IDisposable
         try
         {
             var basic = _windows.Read();
-            // Opening the hardware layer can take several seconds (6 s measured on a Ryzen 9 5900HX
-            // with PawnIO, 2026-12-25). Show what Windows already knows first.
-            var basicOnly = !_enableEnhancedSensors || !_basicSampleTaken;
-            if (!_basicSampleTaken && _enableEnhancedSensors) _hardwareStatus = "Enhanced sensors starting";
-            _basicSampleTaken = true;
-            var hardware = basicOnly ? new HardwareMetrics() : ReadHardware();
+            var hardware = _enableEnhancedSensors ? ReadHardware() : new HardwareMetrics();
 
             return new SystemSnapshot
             {
@@ -86,13 +81,21 @@ public sealed class SystemSampler : IDisposable
 
     private HardwareMetrics ReadHardware()
     {
-        if (Interlocked.Exchange(ref _hardwareRecheckRequested, 0) != 0)
+        if (!IsStarting && Interlocked.Exchange(ref _hardwareRecheckRequested, 0) != 0)
         {
             ResetHardwareAccess();
         }
 
-        EnsureHardware();
-        if (_computer is null) return new HardwareMetrics();
+        // Opening the hardware layer can take several seconds (6 s measured on a Ryzen 9 5900HX with
+        // PawnIO, 2026-12-25). The Windows readings keep coming meanwhile. _computer belongs to the
+        // opening task until that task has completed.
+        if (!_hardwareAttempted)
+        {
+            _hardwareAttempted = true;
+            _hardwareStatus = "Enhanced sensors starting";
+            _opening = Task.Run(OpenHardware);
+        }
+        if (IsStarting || _computer is null) return new HardwareMetrics();
 
         try
         {
@@ -266,15 +269,10 @@ public sealed class SystemSampler : IDisposable
         }
     }
 
-    private void EnsureHardware()
+    public bool IsStarting => _opening is { IsCompleted: false };
+
+    private void OpenHardware()
     {
-        if (_hardwareAttempted) return;
-        _hardwareAttempted = true;
-        if (!_enableEnhancedSensors)
-        {
-            _hardwareStatus = "Basic metrics only · safe mode";
-            return;
-        }
         if (!OperatingSystem.IsWindows())
         {
             _hardwareStatus = "Hardware sensors require Windows";
@@ -485,6 +483,8 @@ public sealed class SystemSampler : IDisposable
 
     public void Dispose()
     {
+        // OpenHardware handles its own exceptions; closing under it would leave the driver open.
+        _opening?.Wait();
         _computer?.Close();
         _computer = null;
     }

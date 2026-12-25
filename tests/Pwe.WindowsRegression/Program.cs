@@ -30,7 +30,8 @@ internal static class Program
             new XAttribute(XNamespace.Xmlns + "converters", "clr-namespace:Pwe.PcMonitor.Converters;assembly=PwePcMonitor"),
             source.Root!.Element(presentation + "Application.Resources")!.Elements());
         app.Resources = (ResourceDictionary)XamlReader.Parse(resources.ToString());
-        var vm = new MonitorViewModel(new AppSettingsService(), false);
+        var settingsFolder = Directory.CreateTempSubdirectory("pwe-regression-").FullName;
+        var vm = new MonitorViewModel(new AppSettingsService(settingsFolder), false);
         var apply = typeof(MonitorViewModel).GetMethod("ApplySnapshot", BindingFlags.NonPublic | BindingFlags.Instance)!;
         var count = 0;
         void Check(bool value, string name)
@@ -70,6 +71,30 @@ internal static class Program
         Check(!popup.IsOpen, "Hidden widget cannot open popup");
         widget.HideWidget();
         Check(!popup.IsOpen, "Hide resets popup");
+
+        System.Drawing.Rectangle Bounds(Window window)
+        {
+            object[] arguments = [new System.Windows.Interop.WindowInteropHelper(window).Handle, null!];
+            typeof(FloatingWindow).GetMethod("GetWindowRect", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, arguments);
+            int Edge(string name) => (int)arguments[1].GetType().GetField(name)!.GetValue(arguments[1])!;
+            return System.Drawing.Rectangle.FromLTRB(Edge("Left"), Edge("Top"), Edge("Right"), Edge("Bottom"));
+        }
+        widget.ShowWidget();
+        widget.Left -= 120;
+        widget.Top += 90;
+        var dropped = Bounds(widget);
+        typeof(FloatingWindow).GetMethod("SavePosition", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(widget, null);
+        var next = new MonitorViewModel(new AppSettingsService(settingsFolder), false);
+        apply.Invoke(next, [vm.Snapshot]);
+        var reopened = new FloatingWindow(next);
+        reopened.ShowWidget();
+        Check(Bounds(reopened).Right == dropped.Right && Bounds(reopened).Top == dropped.Top, $"Widget returns to where it was left ({dropped} and {Bounds(reopened)})");
+        next.SaveWidgetPosition(-90000, -90000);
+        reopened.ShowWidget();
+        Check(Bounds(reopened).Left > -30000 && Bounds(reopened).Top > -30000, "A place on a missing monitor is not used");
+        reopened.AllowClose();
+        reopened.Close();
+        widget.HideWidget();
 
         ThemeManager.StartFollowingSystem();
         ThemeManager.StartFollowingSystem();
@@ -125,7 +150,7 @@ internal static class Program
         vm.DisposeAsync().GetAwaiter().GetResult(); // No sampling task was started.
         for (var attempt = 0; attempt < 5; attempt++)
         {
-            var running = new MonitorViewModel(new AppSettingsService(), false);
+            var running = new MonitorViewModel(new AppSettingsService(settingsFolder), false);
             running.Start();
             var stopped = running.DisposeAsync().AsTask();
             var frame = new DispatcherFrame();

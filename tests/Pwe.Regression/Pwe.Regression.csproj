@@ -16,6 +16,7 @@
     <Compile Include="../../src/Pwe.PcMonitor/Models/HealthState.cs" Link="HealthState.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/SensorSummary.cs" Link="SensorSummary.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Models/AppSettings.cs" Link="AppSettings.cs" />
+    <Compile Include="../../src/Pwe.PcMonitor/Services/AdapterChoice.cs" Link="AdapterChoice.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/AppSettingsService.cs" Link="AppSettingsService.cs" />
   </ItemGroup>
 </Project>

@@ -7,6 +7,7 @@ internal static class DailyUseChecks
     public static void Run(Action<bool, string> check)
     {
         Settings(check);
+        Network(check);
     }
 
     // C7: whatever the file holds, the monitor starts and keeps sampling.
@@ -25,5 +26,15 @@ internal static class DailyUseChecks
         service.Save(new AppSettings { RefreshSeconds = 5 });
         check(service.Load().RefreshSeconds == 5 && Directory.GetFiles(folder).Length == 1, "Saving replaces the file and leaves nothing behind");
         Directory.Delete(folder, recursive: true);
+    }
+
+    // C6: a virtual switch that came up first must not keep the card for itself.
+    private static void Network(Action<bool, string> check)
+    {
+        check(AdapterChoice.Pick([("virtual", false)], null) == "virtual", "The only adapter is shown");
+        check(AdapterChoice.Pick([("virtual", false), ("wifi", true)], "virtual") == "wifi", "An adapter with a gateway takes over");
+        check(AdapterChoice.Pick([("a-lan", true), ("wifi", true)], "wifi") == "wifi", "Two good adapters do not take turns");
+        check(AdapterChoice.Pick([("virtual", false)], "wifi") == "virtual", "A lost adapter is let go");
+        check(AdapterChoice.Pick([], "wifi") is null, "No adapter at all is no adapter");
     }
 }

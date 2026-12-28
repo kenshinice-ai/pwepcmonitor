@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
@@ -90,30 +91,28 @@ internal sealed class WindowsMetricsReader
     {
         try
         {
-            var active = NetworkInterface.GetAllNetworkInterfaces()
+            var adapters = NetworkInterface.GetAllNetworkInterfaces()
                 .Where(item => item.OperationalStatus == OperationalStatus.Up &&
                                item.NetworkInterfaceType is not NetworkInterfaceType.Loopback and not NetworkInterfaceType.Tunnel)
-                .Select(item => new
-                {
-                    Interface = item,
-                    Stats = item.GetIPStatistics(),
-                    Ip = item.GetIPProperties().UnicastAddresses
-                        .FirstOrDefault(address => address.Address.AddressFamily == AddressFamily.InterNetwork)?.Address.ToString()
-                })
-                .OrderByDescending(item => item.Interface.Id == _networkId)
-                .ThenByDescending(item => item.Interface.GetIPProperties().GatewayAddresses.Count > 0)
-                .ThenBy(item => item.Interface.Id, StringComparer.Ordinal)
-                .FirstOrDefault();
+                .Select(item => (Interface: item, Properties: item.GetIPProperties()))
+                .ToArray();
+            var chosen = AdapterChoice.Pick(
+                adapters.Select(item => (item.Interface.Id, item.Properties.GatewayAddresses.Any(gateway => !IPAddress.Any.Equals(gateway.Address)))),
+                _networkId);
+            var active = adapters.FirstOrDefault(item => item.Interface.Id == chosen);
 
-            if (active is null)
+            if (active.Interface is null)
             {
                 _networkId = null;
                 _networkBaseline.Reset();
                 return ("Network", "—", null, null);
             }
             _networkId = active.Interface.Id;
-            var (down, up) = _networkBaseline.Read(_networkId, active.Stats.BytesReceived, active.Stats.BytesSent, now);
-            return (active.Interface.Name, active.Ip ?? "—", down, up);
+            var stats = active.Interface.GetIPStatistics();
+            var ip = active.Properties.UnicastAddresses
+                .FirstOrDefault(address => address.Address.AddressFamily == AddressFamily.InterNetwork)?.Address.ToString();
+            var (down, up) = _networkBaseline.Read(_networkId, stats.BytesReceived, stats.BytesSent, now);
+            return (active.Interface.Name, ip ?? "—", down, up);
         }
         catch
         {

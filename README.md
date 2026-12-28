@@ -192,6 +192,6 @@ This program will not transfer any information to other networked systems unless
 
 ## Licences and brand
 
-Source code is MIT licensed. LibreHardwareMonitor is MPL-2.0. Bundled fonts use the SIL Open Font License 1.1. See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Source code is MIT licensed. LibreHardwareMonitor is MPL-2.0. Bundled fonts use the SIL Open Font License 1.1. The other bundled libraries and their licences are listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 PWE names, the PWE wing mark and related brand assets are not granted under the MIT source-code licence. See [LICENSE](LICENSE).

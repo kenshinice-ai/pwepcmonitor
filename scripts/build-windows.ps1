@@ -39,6 +39,7 @@ if ($LASTEXITCODE -ne 0) { throw "Publish failed" }
 # The licences ask for their text to travel with the binaries.
 Copy-Item -LiteralPath (Join-Path $root "LICENSE"), (Join-Path $root "THIRD-PARTY-NOTICES.md") -Destination $output
 Copy-Item -LiteralPath (Join-Path $root "licenses") -Destination $output -Recurse
+& (Join-Path $PSScriptRoot "Assert-Notices.ps1") -Output $output -Runtime $Runtime
 
 Compress-Archive -Path (Join-Path $output "*") -DestinationPath $zip -CompressionLevel Optimal
 $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()

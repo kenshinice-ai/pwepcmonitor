@@ -15,6 +15,7 @@ internal static class ReadingChecks
         CoreClocks(check);
         GraphicsPower(check);
         BoardTemperatures(check);
+        OverallState(check);
     }
 
     private static HardwareMetrics Read(params HardwareDevice[] devices) => SensorSummary.Summarize(devices);
@@ -148,5 +149,17 @@ internal static class ReadingChecks
         check(read.Sensors.Any(item => item.Value == 112), "The odd reading stays in All Sensors");
         var plain = Device("SuperIO", "ITE IT8688E", new("Temperature", "Temperature #1", 30), new("Temperature", "Temperature #2", 34), new("Temperature", "Temperature #3", 110));
         check(Read(plain).MotherboardTemperature == 34, "Unnamed board sensors use the middle one");
+    }
+
+    // U2: a full drive is not a hot PC, and a warm one says what is warm.
+    private static void OverallState(Action<bool, string> check)
+    {
+        var full = new SystemSnapshot { CpuTemperatureMax = 45, DiskTotal = 100, DiskFree = 4, MemoryTotal = 100, MemoryAvailable = 5 };
+        check(full.OverallHealth == HealthState.Calm && full.OverallCause == "", "A full drive and busy memory stay calm");
+        check(full.DiskHealth == HealthState.Hot && full.MemoryHealth == HealthState.Hot, "Their own cards still warn");
+        var warm = new SystemSnapshot { CpuTemperatureMax = 82, GpuTemperature = 60 };
+        check(warm.OverallHealth == HealthState.Warm && warm.OverallCause == "CPU 82°", "Warm names the processor");
+        var hot = new SystemSnapshot { CpuTemperature = 70, GpuTemperature = 95 };
+        check(hot.OverallHealth == HealthState.Hot && hot.OverallCause == "GPU 95°", "Hot names the graphics card");
     }
 }

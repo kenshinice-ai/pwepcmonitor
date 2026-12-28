@@ -69,7 +69,8 @@
                         <Path Data="{StaticResource MemoryIconGeometry}" Style="{StaticResource CompactIconStyle}"
                               AutomationProperties.Name="Memory" />
                         <TextBlock Text="{Binding Snapshot.MemoryUsedPercent, StringFormat={}{0:0}%}"
-                                   Margin="3,0,0,0" FontSize="13" FontWeight="SemiBold" />
+                                   Margin="3,0,0,0" FontSize="13" FontWeight="SemiBold"
+                                   Foreground="{Binding MemoryHealth, Converter={StaticResource HealthBrush}}" />
                     </StackPanel>
                 </Grid>
 
@@ -204,7 +205,8 @@
                                 <TextBlock Text="MEMORY" Style="{StaticResource WidgetLabelStyle}" />
                             </StackPanel>
                             <TextBlock Grid.Column="1" Text="{Binding Snapshot.MemoryUsedPercent, StringFormat={}{0:0}%}"
-                                       FontSize="17" FontWeight="SemiBold" />
+                                       FontSize="17" FontWeight="SemiBold"
+                                       Foreground="{Binding MemoryHealth, Converter={StaticResource HealthBrush}}" />
                             <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding MemoryAvailable, StringFormat={}{0} free}"
                                        Style="{StaticResource WidgetSubStyle}" />
                         </Grid>
@@ -227,8 +229,8 @@
                                 <TextBlock Text="DISK" Style="{StaticResource WidgetLabelStyle}" />
                             </StackPanel>
                             <TextBlock Grid.Column="1" Text="{Binding DiskValue}" FontSize="17" FontWeight="SemiBold"
-                                       TextTrimming="CharacterEllipsis" />
-                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding DiskTotal}"
+                                       Foreground="{Binding DiskHealth, Converter={StaticResource HealthBrush}}" />
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding DiskFree}"
                                        Style="{StaticResource WidgetSubStyle}" />
                         </Grid>
                     </Border>

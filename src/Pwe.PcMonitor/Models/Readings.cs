@@ -82,9 +82,24 @@ public sealed record SystemSnapshot
     public HealthState DiskHealth => HealthRules.Max(
         HealthRules.Capacity(DiskUsedPercent),
         HealthRules.Temperature(DiskTemperature, storage: true));
+
+    /// <summary>
+    /// CALM, WARM and HOT speak of temperature, so only temperatures decide. A full drive or busy
+    /// memory shows on its own card.
+    /// </summary>
     public HealthState OverallHealth => HealthRules.Max(
         HealthRules.Temperature(CpuTemperatureMax ?? CpuTemperature),
-        HealthRules.Temperature(GpuTemperature),
-        MemoryHealth,
-        DiskHealth);
+        HealthRules.Temperature(GpuTemperature));
+
+    /// <summary>What makes the PC warm or hot, such as "CPU 82°". Empty while it is calm.</summary>
+    public string OverallCause
+    {
+        get
+        {
+            if (OverallHealth == HealthState.Calm) return string.Empty;
+            var cpu = CpuTemperatureMax ?? CpuTemperature ?? 0;
+            var gpu = GpuTemperature ?? 0;
+            return cpu >= gpu ? $"CPU {cpu:0}°" : $"GPU {gpu:0}°";
+        }
+    }
 }

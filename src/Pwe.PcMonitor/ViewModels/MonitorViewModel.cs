@@ -131,8 +131,9 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     public string MemoryTotal => $"of {FormatBytes(Snapshot.MemoryTotal)}";
     public string MemoryAvailable => FormatBytes(Snapshot.MemoryAvailable);
     public string MemoryPressure => Snapshot.MemoryHealth switch { HealthState.Hot => "Critical", HealthState.Warm => "Elevated", _ => "Normal" };
-    public string DiskValue => FormatBytes((ulong)Math.Max(0, Snapshot.DiskTotal - Snapshot.DiskFree));
-    public string DiskTotal => $"of {FormatBytes((ulong)Math.Max(0, Snapshot.DiskTotal))}";
+    public string DiskValue => $"{Snapshot.DiskUsedPercent:0}%";
+    public string DiskFree => $"{FormatBytes((ulong)Math.Max(0, Snapshot.DiskFree), oneDecimal: false)} free";
+    public string DiskSummary => $"{DiskFree} of {FormatBytes((ulong)Math.Max(0, Snapshot.DiskTotal), oneDecimal: false)}";
     public string DiskRead => FormatRate(Snapshot.DiskReadBytesPerSecond);
     public string DiskWrite => FormatRate(Snapshot.DiskWriteBytesPerSecond);
     public string NetworkDown => FormatRate(Snapshot.NetworkDownBytesPerSecond);
@@ -152,7 +153,12 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
             ? "PawnIO is optional. Current native sensors stay available; choose Get PawnIO only for board, fan or deeper temperature channels, then Recheck sensors."
             : "Some channels need administrator access before they can be read; choose Recheck sensors after changing access."
         : string.Empty;
-    public string OverallLabel => Snapshot.OverallHealth switch { HealthState.Hot => "HOT", HealthState.Warm => "WARM", _ => "CALM" };
+    public string OverallLabel => Snapshot.OverallHealth switch
+    {
+        HealthState.Hot => $"HOT · {Snapshot.OverallCause}",
+        HealthState.Warm => $"WARM · {Snapshot.OverallCause}",
+        _ => "CALM"
+    };
     public HealthState OverallHealth => Snapshot.OverallHealth;
     public bool HasCurrentSample => Snapshot.Timestamp is not null;
     public HealthState CpuHealth => Snapshot.CpuHealth;
@@ -400,7 +406,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
             nameof(MachineSummary), nameof(SensorStatus), nameof(CpuValue), nameof(CpuSub), nameof(GpuValue), nameof(GpuSub),
             nameof(CombinedPower), nameof(PowerValue), nameof(PowerSub), nameof(CompactSecondaryLabel), nameof(CompactSecondaryValue), nameof(CompactSecondarySub), nameof(CompactSecondaryHealth), nameof(HasCompactSecondary), nameof(HasCompactSecondarySub), nameof(HasCompactGpu), nameof(HasCompactBattery), nameof(HasCompactPower), nameof(CpuAverageTemperature), nameof(CpuMaxTemperature),
             nameof(GpuTemperature), nameof(GpuTemperatureSource), nameof(HasGpuTemperatureSource), nameof(DiskTemperature), nameof(MemoryValue), nameof(MemoryTotal), nameof(MemoryAvailable),
-            nameof(MemoryPressure), nameof(DiskValue), nameof(DiskTotal), nameof(DiskRead), nameof(DiskWrite), nameof(NetworkDown),
+            nameof(MemoryPressure), nameof(DiskValue), nameof(DiskFree), nameof(DiskSummary), nameof(DiskRead), nameof(DiskWrite), nameof(NetworkDown),
             nameof(NetworkUp), nameof(BatteryValue), nameof(BatteryState), nameof(OverallLabel), nameof(OverallHealth), nameof(CpuHealth),
             nameof(GpuHealth), nameof(PowerHealth), nameof(MemoryHealth), nameof(DiskHealth), nameof(HasBattery),
             nameof(MotherboardTemperature), nameof(TemperatureStatus), nameof(SensorAccessHint), nameof(NeedsSensorAccess),

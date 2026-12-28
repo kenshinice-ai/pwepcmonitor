@@ -272,10 +272,12 @@
                                 <TextBlock Text="STORAGE" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
                                 <TextBlock Text="{Binding Snapshot.DiskName}" Style="{StaticResource MutedTextStyle}" TextTrimming="CharacterEllipsis" Margin="0,0,0,5" />
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                                    <TextBlock Text="{Binding DiskValue}" FontSize="18" FontWeight="SemiBold" />
-                                    <TextBlock Text="{Binding DiskTotal}" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Bottom" Margin="5,0,0,2" />
+                                    <TextBlock Text="{Binding DiskValue}" FontSize="18" FontWeight="SemiBold"
+                                               Foreground="{Binding DiskHealth, Converter={StaticResource HealthBrush}}" />
+                                    <TextBlock Text="used" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Bottom" Margin="5,0,0,2" />
                                 </StackPanel>
                                 <ProgressBar Value="{Binding Snapshot.DiskUsedPercent, Mode=OneWay}" Maximum="100" Margin="0,0,0,8" />
+                                <TextBlock Text="{Binding DiskSummary}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
                                 <Grid Margin="0,2" Visibility="{Binding HasDiskRead, Converter={StaticResource BoolVisibility}}"><TextBlock Text="Read" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding DiskRead}" HorizontalAlignment="Right" /></Grid>
                                 <Grid Margin="0,2" Visibility="{Binding HasDiskWrite, Converter={StaticResource BoolVisibility}}"><TextBlock Text="Write" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding DiskWrite}" HorizontalAlignment="Right" /></Grid>
                             </StackPanel>

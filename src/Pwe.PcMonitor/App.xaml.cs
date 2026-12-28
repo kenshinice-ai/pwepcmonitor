@@ -347,17 +347,19 @@ public partial class App : System.Windows.Application
 
     private void ToggleWindow()
     {
+        if (_exiting) return;
         if (_window?.IsVisible == true) _window.Hide(); else ShowWindow();
     }
 
     private void ShowWindow()
     {
-        _window?.ShowNearTray();
+        // A signal that arrived just before the exit may still be in the queue.
+        if (!_exiting) _window?.ShowNearTray();
     }
 
     public void ToggleFloatingWindow()
     {
-        if (_viewModel is null || _floatingWindow is null) return;
+        if (_exiting || _viewModel is null || _floatingWindow is null) return;
         _viewModel.ToggleFloatingWidget();
         if (_viewModel.ShowFloatingWidget) _floatingWindow.ShowWidget();
         else _floatingWindow.HideWidget();
@@ -394,6 +396,10 @@ public partial class App : System.Windows.Application
     {
         if (_exiting) return;
         _exiting = true;
+        // Closing the hardware can take seconds. Take away everything that could reopen a window
+        // before the windows go: a closed one cannot be shown again.
+        _instance?.StopListening();
+        if (_trayIcon is not null) _trayIcon.Visible = false;
         _window?.AllowClose();
         _window?.Close();
         _floatingWindow?.AllowClose();
@@ -406,7 +412,6 @@ public partial class App : System.Windows.Application
         }
         MemoryOptimizer.StopForegroundTracking();
         ThemeManager.StopFollowingSystem();
-        if (_trayIcon is not null) _trayIcon.Visible = false;
         _trayIcon?.Dispose();
         _currentTrayIcon?.Dispose();
         _baseIcon?.Dispose();

@@ -76,10 +76,19 @@ internal sealed class AppInstance : IDisposable
         Register(_quit, quit);
     }
 
-    public void Dispose()
+    /// <summary>
+    /// Ignores the signals from here on, and still counts as the running copy until the process ends:
+    /// the next copy must not open the hardware while this one is closing it.
+    /// </summary>
+    public void StopListening()
     {
         foreach (var wait in _waits) wait.Unregister(null);
         _waits.Clear();
+    }
+
+    public void Dispose()
+    {
+        StopListening();
         _show?.Dispose();
         _quit?.Dispose();
     }

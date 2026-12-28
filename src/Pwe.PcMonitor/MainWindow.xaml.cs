@@ -15,6 +15,7 @@ public partial class MainWindow : Window
 {
     private readonly MonitorViewModel _viewModel;
     private bool _allowClose;
+    private bool _asking;
     private ContextMenu? _settingsMenu;
 
     public MainWindow(MonitorViewModel viewModel)
@@ -93,7 +94,7 @@ public partial class MainWindow : Window
         // defer the check and keep the popover alive until that menu closes.
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
         {
-            if (IsVisible && !IsActive && _settingsMenu?.IsOpen != true) Dismiss();
+            if (IsVisible && !IsActive && !_asking && _settingsMenu?.IsOpen != true) Dismiss();
         }));
     }
 
@@ -152,7 +153,7 @@ public partial class MainWindow : Window
         menu.Closed += (_, _) =>
         {
             _settingsMenu = null;
-            if (IsVisible && !IsActive) Dismiss();
+            if (IsVisible && !IsActive && !_asking) Dismiss();
         };
         menu.IsOpen = true;
     }
@@ -223,15 +224,15 @@ public partial class MainWindow : Window
 
     private async Task ConfirmAndOptimizeMemoryAsync()
     {
-        if (!_viewModel.CanOptimizeMemory) return;
+        if (_asking || !_viewModel.CanOptimizeMemory) return;
 
-        var answer = MessageBox.Show(
-            "Do not run this while a background app is doing time-sensitive work. That app may slow down while Windows pages its memory back in. PWE trims large working sets of other apps in this session. It skips the current and previous foreground apps and closes nothing. The reported reduction is an estimate, not guaranteed free memory.\n\nContinue?",
-            "Optimize memory",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning,
-            MessageBoxResult.No);
-        if (answer != MessageBoxResult.Yes) return;
+        // The question takes the focus. The dashboard stays, because the answer appears on its MEMORY card.
+        _asking = true;
+        bool confirmed;
+        try { confirmed = MemoryTrimQuestion.Ask(this); }
+        finally { _asking = false; }
+        Activate();
+        if (!confirmed) return;
 
         await _viewModel.OptimizeMemoryAsync();
     }

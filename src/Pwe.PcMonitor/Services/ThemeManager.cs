@@ -18,6 +18,8 @@ public static class ThemeManager
     private static readonly MediaColor CoralDeep = FromHex("#B03A24");
 
     public static bool IsDark { get; private set; } = true;
+    /// <summary>The taskbar has a theme of its own, apart from the one for apps.</summary>
+    public static bool IsTaskbarLight { get; private set; }
     public static bool AnimationsEnabled { get; private set; } = SystemParameters.ClientAreaAnimation;
     public static event EventHandler? AppearanceChanged;
     private static ThemePreference _preference = ThemePreference.System;
@@ -75,6 +77,8 @@ public static class ThemeManager
             _ => IsSystemDark()
         };
 
+        IsTaskbarLight = ReadPersonalize("SystemUsesLightTheme") == 1;
+
         var transparent = false;
         AnimationsEnabled = SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast;
         try
@@ -98,7 +102,8 @@ public static class ThemeManager
             foreach (var key in new[] { "TextBrush", "MutedBrush", "WidgetMutedBrush", "StrokeBrush" })
                 Set(resources, key, SystemColors.WindowTextColor);
             Set(resources, "AccentBrush", SystemColors.HighlightColor);
-            Set(resources, "HotBrush", SystemColors.WindowTextColor);
+            // The one other text colour a contrast theme promises to be readable, so HOT is not just more text.
+            Set(resources, "HotBrush", SystemColors.HotTrackColor);
             return;
         }
         Set(resources, "BackgroundBrush", WithAlpha(IsDark ? Navy : Paper, transparent ? 0.94 : 1));
@@ -116,16 +121,18 @@ public static class ThemeManager
         Set(resources, "BadgeWarmBrush", WithAlpha(IsDark ? Amber : AmberDeep, 0.16));
     }
 
-    private static bool IsSystemDark()
+    private static bool IsSystemDark() => ReadPersonalize("AppsUseLightTheme") == 0;
+
+    private static int? ReadPersonalize(string name)
     {
         try
         {
             using var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
-            return key?.GetValue("AppsUseLightTheme") is int value && value == 0;
+            return key?.GetValue(name) as int?;
         }
         catch
         {
-            return true;
+            return null;
         }
     }
 

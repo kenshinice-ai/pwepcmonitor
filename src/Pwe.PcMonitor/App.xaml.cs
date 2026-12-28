@@ -20,6 +20,7 @@ public partial class App : System.Windows.Application
     private AppSettingsService? _settingsService;
     private int _lastIconBucket = -1;
     private HealthState _lastIconHealth = (HealthState)(-1);
+    private bool _lastIconLight;
     private AppInstance? _instance;
     private bool _smokeTest;
     private bool _exiting;
@@ -295,7 +296,9 @@ public partial class App : System.Windows.Application
     {
         if (_trayIcon is null || _baseIcon is null) return;
         var bucket = (int)Math.Clamp(Math.Round(cpuUsage / 10), 0, 10);
-        if (bucket == _lastIconBucket && health == _lastIconHealth) return;
+        var light = ThemeManager.IsTaskbarLight;
+        if (bucket == _lastIconBucket && health == _lastIconHealth && light == _lastIconLight) return;
+        _lastIconLight = light;
         _lastIconBucket = bucket;
         _lastIconHealth = health;
 
@@ -305,12 +308,13 @@ public partial class App : System.Windows.Application
             graphics.Clear(Color.Transparent);
             graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
             graphics.DrawImage(_baseIcon, new Rectangle(2, 0, 28, 28));
-            using var track = new Pen(Color.FromArgb(90, 247, 245, 242), 2);
+            var calm = light ? Color.FromArgb(14, 23, 41) : Color.FromArgb(247, 245, 242);
+            using var track = new Pen(Color.FromArgb(90, calm), 2);
             var stateColor = health switch
             {
-                HealthState.Hot => Color.FromArgb(232, 101, 78),
-                HealthState.Warm => Color.FromArgb(245, 179, 53),
-                _ => Color.FromArgb(247, 245, 242)
+                HealthState.Hot => light ? Color.FromArgb(176, 58, 36) : Color.FromArgb(232, 101, 78),
+                HealthState.Warm => light ? Color.FromArgb(161, 98, 7) : Color.FromArgb(245, 179, 53),
+                _ => calm
             };
             using var fill = new Pen(stateColor, 2);
             graphics.DrawLine(track, 4, 30, 28, 30);

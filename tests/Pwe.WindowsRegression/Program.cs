@@ -78,6 +78,7 @@ internal static class Program
             Check(MonitorViewModel.FormatBytes((ulong)size << 30, oneDecimal: false) == header, $"{size} GB of memory reads {header}");
         Check(MonitorViewModel.FormatBytes(512_110_190_592) == "477 GB", "A 512 GB drive reads as in Explorer");
         Check(MonitorViewModel.FormatRate(12_500_000) == "12.5 MB/s", "Transfer rates stay decimal");
+        Check(vm.CpuHistoryDescription.StartsWith("CPU load, now 5%"), $"A screen reader hears the history ({vm.CpuHistoryDescription})");
         foreach (var (threads, columns) in new[] { (4, 8), (12, 12), (16, 16), (24, 12), (32, 16) })
         {
             apply.Invoke(vm, [new SystemSnapshot { Cores = Enumerable.Range(1, threads).Select(i => new CoreReading($"Core {i}", 10, null)).ToArray() }]);
@@ -141,6 +142,7 @@ internal static class Program
         palette.Invoke(null, [true, true, true]);
         Check(((SolidColorBrush)app.Resources["TextBrush"]).Color == SystemColors.WindowTextColor, "High contrast uses system text");
         Check(((SolidColorBrush)app.Resources["WidgetSurfaceBrush"]).Color == SystemColors.WindowColor, "High contrast uses opaque system surface");
+        Check(((SolidColorBrush)app.Resources["HotBrush"]).Color != ((SolidColorBrush)app.Resources["TextBrush"]).Color, "High contrast keeps HOT apart from other text");
         palette.Invoke(null, [true, false, true]);
         Check(((SolidColorBrush)app.Resources["WidgetSurfaceBrush"]).Color.A < 255, "Transparency returns when enabled");
 

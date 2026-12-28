@@ -68,6 +68,19 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
 
     /// <summary>Set while a driver keeps the sampler waiting. Empty when the readings are fresh.</summary>
     public string StaleNotice { get; private set; } = string.Empty;
+    // For screen readers, which cannot see a line or a row of bars.
+    public string CpuHistoryDescription => DescribeHistory("CPU load", _cpuHistory, "%");
+    public string GpuHistoryDescription => DescribeHistory("GPU load", _gpuHistory, "%");
+    public string PowerHistoryDescription => DescribeHistory("Power", _powerHistory, " W");
+    public string CoresDescription => Cores.Count == 0 ? string.Empty
+        : $"{Cores.Count} threads, the busiest at {Cores.Max(core => core.LoadPercent):0}%";
+
+    private static string DescribeHistory(string name, IEnumerable<double> values, string unit)
+    {
+        var known = values.Where(double.IsFinite).ToArray();
+        return known.Length == 0 ? $"{name}, no readings yet" : $"{name}, now {known[^1]:0}{unit}, between {known.Min():0} and {known.Max():0}{unit} lately";
+    }
+
     public string MachineSummary => StaleNotice.Length > 0 ? StaleNotice : string.Join(" · ",
         new[]
         {
@@ -392,6 +405,10 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         OnPropertyChanged(nameof(CpuHistory));
         OnPropertyChanged(nameof(GpuHistory));
         OnPropertyChanged(nameof(PowerHistory));
+        OnPropertyChanged(nameof(CpuHistoryDescription));
+        OnPropertyChanged(nameof(GpuHistoryDescription));
+        OnPropertyChanged(nameof(PowerHistoryDescription));
+        OnPropertyChanged(nameof(CoresDescription));
         OnPropertyChanged(nameof(HasFans));
         OnPropertyChanged(nameof(HasProcesses));
         OnPropertyChanged(nameof(HasThermalOrMemoryData));

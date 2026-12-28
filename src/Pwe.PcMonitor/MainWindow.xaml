@@ -75,7 +75,7 @@
                                 <TextBlock Text="{Binding CpuSub}" Style="{StaticResource MutedTextStyle}" TextTrimming="CharacterEllipsis"
                                            ToolTip="{Binding CpuSub}"
                                            Visibility="{Binding HasCpuSub, Converter={StaticResource BoolVisibility}, ConverterParameter=Hidden}" />
-                                <controls:Sparkline Values="{Binding CpuHistory}" Ceiling="100" Height="25" Margin="0,10,0,0"
+                                <controls:Sparkline Values="{Binding CpuHistory}" AutomationProperties.Name="{Binding CpuHistoryDescription}" Ceiling="100" Height="25" Margin="0,10,0,0"
                                                     Stroke="{Binding CpuHealth, Converter={StaticResource HealthBrush}}" />
                             </StackPanel>
                             <Border Grid.Column="1" Background="{DynamicResource StrokeBrush}"
@@ -99,7 +99,7 @@
                                 <TextBlock Text="{Binding GpuSub}" Style="{StaticResource MutedTextStyle}" TextTrimming="CharacterEllipsis"
                                            ToolTip="{Binding GpuSub}"
                                            Visibility="{Binding HasGpuSub, Converter={StaticResource BoolVisibility}, ConverterParameter=Hidden}" />
-                                <controls:Sparkline Values="{Binding GpuHistory}" Ceiling="100" Height="25" Margin="0,10,0,0"
+                                <controls:Sparkline Values="{Binding GpuHistory}" AutomationProperties.Name="{Binding GpuHistoryDescription}" Ceiling="100" Height="25" Margin="0,10,0,0"
                                                     Stroke="{Binding GpuHealth, Converter={StaticResource HealthBrush}}"
                                                     Visibility="{Binding HasGpuUsage, Converter={StaticResource BoolVisibility}}" />
                             </StackPanel>
@@ -125,7 +125,7 @@
                                            Visibility="{Binding HasPowerData, Converter={StaticResource BoolVisibility}}" />
                                 <TextBlock Text="{Binding PowerSplit}" Style="{StaticResource MutedTextStyle}" TextTrimming="CharacterEllipsis" ToolTip="{Binding PowerSub}"
                                            Visibility="{Binding HasPowerSub, Converter={StaticResource BoolVisibility}}" />
-                                <controls:Sparkline Values="{Binding PowerHistory}" Ceiling="300" Height="25" Margin="0,10,0,0"
+                                <controls:Sparkline Values="{Binding PowerHistory}" AutomationProperties.Name="{Binding PowerHistoryDescription}" Ceiling="300" Height="25" Margin="0,10,0,0"
                                                     Stroke="{Binding PowerHealth, Converter={StaticResource HealthBrush}}"
                                                     Visibility="{Binding HasPowerData, Converter={StaticResource BoolVisibility}}" />
                             </StackPanel>
@@ -141,7 +141,7 @@
                             </DockPanel>
                             <TextBlock Text="{Binding SensorStatus}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" MinHeight="45"
                                        Visibility="{Binding HasCores, Converter={StaticResource BoolVisibility}, ConverterParameter=Invert}" />
-                            <ItemsControl ItemsSource="{Binding Cores}" Visibility="{Binding HasCores, Converter={StaticResource BoolVisibility}}">
+                            <ItemsControl ItemsSource="{Binding Cores}" AutomationProperties.Name="{Binding CoresDescription}" Visibility="{Binding HasCores, Converter={StaticResource BoolVisibility}}">
                                 <ItemsControl.ItemsPanel>
                                     <!-- One row up to 16 threads, two even rows above that. -->
                                     <ItemsPanelTemplate><UniformGrid Columns="{Binding CoreColumns}" Margin="-2,0,-2,-5" /></ItemsPanelTemplate>

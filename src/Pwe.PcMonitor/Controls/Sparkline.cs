@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation.Peers;
 using System.Windows.Media;
 
 namespace Pwe.PcMonitor.Controls;
@@ -63,5 +64,15 @@ public sealed class Sparkline : FrameworkElement
         }
         points.Freeze();
         drawingContext.DrawGeometry(null, new Pen(Stroke, 1.5), points);
+    }
+
+    // A drawing has no text of its own, so a screen reader skipped it. The name comes from
+    // AutomationProperties.Name where the line is used.
+    protected override AutomationPeer OnCreateAutomationPeer() => new LinePeer(this);
+
+    private sealed class LinePeer(Sparkline owner) : FrameworkElementAutomationPeer(owner)
+    {
+        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Image;
+        protected override string GetClassNameCore() => nameof(Sparkline);
     }
 }

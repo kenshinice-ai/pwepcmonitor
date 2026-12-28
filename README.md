@@ -4,7 +4,7 @@
 
 **A calm Windows hardware monitor from PWE.**
 
-Current release version: **0.8.2**
+Current release version: **0.9.0**
 
 </div>
 
@@ -160,6 +160,8 @@ The application runs as the signed-in user (`asInvoker`). It does not contain a 
 - **Calm:** normal text colour. No attention colour is spent on a normal reading.
 - **Warm:** PWE amber.
 - **Hot:** coral, reserved for a genuine warning.
+
+The badge and the notification-area icon speak of temperature only: the hotter of CPU and GPU decides, and the badge names it. A full drive or busy memory colours its own card.
 
 CPU/GPU temperature defaults are warm at 75 °C and hot at 92 °C. Storage temperature defaults are warm at 55 °C and hot at 68 °C. These are presentation thresholds only; they do not change hardware behaviour.
 

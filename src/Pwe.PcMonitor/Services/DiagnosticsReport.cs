@@ -12,12 +12,13 @@ namespace Pwe.PcMonitor.Services;
 internal static class DiagnosticsReport
 {
     public static string Build(SystemSnapshot snapshot, IEnumerable<string> notes, string version, string windows,
-        bool elevated, bool pawnIo, string machineName, string userName)
+        bool elevated, bool pawnIo, string ownCost, string machineName, string userName)
     {
         var text = new StringBuilder();
         text.AppendLine(CultureInfo.InvariantCulture, $"PWE PC MONITOR {version} · {windows}");
         text.AppendLine(CultureInfo.InvariantCulture, $"Administrator: {(elevated ? "yes" : "no")} · PawnIO: {(pawnIo ? "installed" : "not installed")}");
         text.AppendLine(CultureInfo.InvariantCulture, $"{snapshot.ProcessorName} · {Environment.ProcessorCount} threads · {snapshot.MemoryTotal / 1073741824d:0.0} GB");
+        text.AppendLine(CultureInfo.InvariantCulture, $"Own cost: {ownCost}");
         text.AppendLine().AppendLine("Notes");
         foreach (var note in notes) text.AppendLine(CultureInfo.InvariantCulture, $"- {note}");
         text.AppendLine().AppendLine("Channels");

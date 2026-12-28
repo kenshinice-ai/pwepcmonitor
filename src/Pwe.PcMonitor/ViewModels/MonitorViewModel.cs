@@ -486,7 +486,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     public string BuildDiagnosticsReport() => DiagnosticsReport.Build(
         Snapshot, SensorDiagnostics, typeof(MonitorViewModel).Assembly.GetName().Version?.ToString(3) ?? "?",
         System.Runtime.InteropServices.RuntimeInformation.OSDescription,
-        SensorAccessService.IsElevated, SensorAccessService.IsPawnIoInstalled, Environment.MachineName, Environment.UserName);
+        SensorAccessService.IsElevated, SensorAccessService.IsPawnIoInstalled, $"{_sampler.OwnCost} · every {RefreshSeconds:0} s", Environment.MachineName, Environment.UserName);
 
     private static void AddDiagnostic(List<string> diagnostics, string? value, string ignoredValue)
     {

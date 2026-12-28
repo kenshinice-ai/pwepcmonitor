@@ -13,6 +13,7 @@ internal static class DailyUseChecks
         Age(check);
         Popover(check);
         Startup(check);
+        OwnCost(check);
     }
 
     // C7: whatever the file holds, the monitor starts and keeps sampling.
@@ -106,5 +107,15 @@ internal static class DailyUseChecks
         check(StartupService.StateOf(entry, [2, 0, 0, 0]) == StartupState.On && StartupService.StateOf(entry, [6, 0]) == StartupState.On, "Allowed in Task Manager is on");
         check(StartupService.StateOf(entry, [3, 0, 0, 0]) == StartupState.OffInWindows, "Disabled in Task Manager is off");
         check(StartupService.StateOf(null, [2, 0, 0, 0]) == StartupState.Off, "No entry is off");
+    }
+
+    private static void OwnCost(Action<bool, string> check)
+    {
+        var at = new DateTimeOffset(2026, 12, 29, 9, 0, 0, TimeSpan.Zero);
+        var meter = new SelfMeter();
+        meter.Record(40, at, TimeSpan.Zero, 100 << 20, 8);
+        check(meter.Record(60, at.AddMinutes(5), TimeSpan.FromSeconds(12), 100 << 20, 8) is null, "The cost is logged once in ten minutes");
+        check(meter.Summary == "sample 50 ms on average, 60 ms at most · 0.50% of the processor · 100 MB · over 5.0 min", $"Twelve seconds of one core in five minutes on eight is half a percent ({meter.Summary})");
+        check(meter.Record(50, at.AddMinutes(10), TimeSpan.FromSeconds(12), 100 << 20, 8) is not null, "Then the line goes to the log");
     }
 }

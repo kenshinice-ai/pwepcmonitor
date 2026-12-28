@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using LibreHardwareMonitor.Hardware;
 using Pwe.PcMonitor.Models;
 
@@ -7,6 +8,7 @@ public sealed class SystemSampler : IDisposable
 {
     private readonly WindowsMetricsReader _windows = new();
     private readonly FanHeaders _fanHeaders = new();
+    private readonly SelfMeter _meter = new();
     private readonly bool _enableEnhancedSensors;
     private Computer? _computer;
     private Task? _opening;
@@ -25,7 +27,18 @@ public sealed class SystemSampler : IDisposable
         if (!enableEnhancedSensors) _hardwareStatus = "Basic metrics only · safe mode";
     }
 
+    /// <summary>What sampling has cost lately, for Copy diagnostics.</summary>
+    public string OwnCost => _meter.Summary;
+
     public SystemSnapshot Sample()
+    {
+        var started = Stopwatch.GetTimestamp();
+        var snapshot = ReadAll();
+        _meter.Record(Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        return snapshot;
+    }
+
+    private SystemSnapshot ReadAll()
     {
         try
         {

@@ -191,7 +191,7 @@ internal static class ReadingChecks
             MachineName = "LEE-DESKTOP", ProcessorName = "AMD Ryzen 9 5900HX", DiskName = "C: · Lee private", IpAddress = "192.168.1.23",
             NetworkName = "Lee's office VPN", Processes = [new ProcessReading("secret-tool", 1, 1)], Sensors = read.Sensors
         };
-        var text = DiagnosticsReport.Build(snapshot, ["Something about LEE-DESKTOP"], "0.9.0", "Windows 11", false, true, "LEE-DESKTOP", "leeuser");
+        var text = DiagnosticsReport.Build(snapshot, ["Something about LEE-DESKTOP"], "0.9.0", "Windows 11", false, true, "sample 45 ms", "LEE-DESKTOP", "leeuser");
         foreach (var part in new[] { "LEE-DESKTOP", "leeuser", "192.168", "VPN", "private", "secret-tool" })
             check(!text.Contains(part, StringComparison.OrdinalIgnoreCase), $"The copied diagnostics leave out {part}");
         check(text.Contains("Storage | Samsung SSD 990 PRO | Temperature | Composite | 44 °C") && text.Contains("PawnIO: installed"), "They list every channel with its device");

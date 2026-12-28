@@ -66,6 +66,10 @@ internal static class Program
         Check(!vm.HasRecheckStatus, "Readings from before the recheck do not answer it");
         apply.Invoke(vm, [new SystemSnapshot { Timestamp = DateTimeOffset.Now, HardwareGeneration = 3, TemperatureStatus = "try administrator access" }]);
         Check(vm.RecheckStatus.Contains("One step left"), "A recheck that finds PawnIO names the next step");
+        foreach (var (size, header) in new[] { (8, "8 GB"), (16, "16 GB"), (32, "32 GB"), (64, "64 GB") })
+            Check(MonitorViewModel.FormatBytes((ulong)size << 30, oneDecimal: false) == header, $"{size} GB of memory reads {header}");
+        Check(MonitorViewModel.FormatBytes(512_110_190_592) == "477 GB", "A 512 GB drive reads as in Explorer");
+        Check(MonitorViewModel.FormatRate(12_500_000) == "12.5 MB/s", "Transfer rates stay decimal");
         foreach (var (threads, columns) in new[] { (4, 8), (12, 12), (16, 16), (24, 12), (32, 16) })
         {
             apply.Invoke(vm, [new SystemSnapshot { Cores = Enumerable.Range(1, threads).Select(i => new CoreReading($"Core {i}", 10, null)).ToArray() }]);

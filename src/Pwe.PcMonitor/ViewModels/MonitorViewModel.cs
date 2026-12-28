@@ -479,16 +479,19 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         return available.Length == 0 ? "—" : string.Join(" · ", available);
     }
 
-    public static string FormatBytes(ulong bytes, bool oneDecimal = true)
+    /// <summary>Sizes count in 1024s and still say GB, as Task Manager and Explorer do.</summary>
+    public static string FormatBytes(ulong bytes, bool oneDecimal = true) => Format(bytes, 1024, oneDecimal);
+
+    private static string Format(double value, double step, bool oneDecimal)
     {
         string[] units = ["B", "KB", "MB", "GB", "TB"];
-        var value = (double)bytes;
         var unit = 0;
-        while (value >= 1000 && unit < units.Length - 1) { value /= 1000; unit++; }
+        while (value >= step && unit < units.Length - 1) { value /= step; unit++; }
         return oneDecimal && value < 100 ? $"{value:0.0} {units[unit]}" : $"{value:0} {units[unit]}";
     }
 
-    public static string FormatRate(double? bytesPerSecond) => bytesPerSecond is null ? "—" : $"{FormatBytes((ulong)Math.Max(0, bytesPerSecond.Value))}/s";
+    /// <summary>Transfer rates count in thousands, as network and drive speeds do.</summary>
+    public static string FormatRate(double? bytesPerSecond) => bytesPerSecond is null ? "—" : $"{Format(Math.Max(0, bytesPerSecond.Value), 1000, oneDecimal: true)}/s";
     private static string FormatTemperature(double? value) => value is > 0 ? $"{value:0}°" : "—";
     private static string FormatTemperatureDetailed(double? value) => value is > 0 ? $"{value:0.0}°C" : "—";
     private static string FormatMhz(double? value) => value is > 0 ? $"{value:0} MHz" : "—";

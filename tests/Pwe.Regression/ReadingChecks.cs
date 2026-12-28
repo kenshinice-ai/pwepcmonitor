@@ -10,6 +10,7 @@ internal static class ReadingChecks
     public static void Run(Action<bool, string> check)
     {
         BasicReadings(check);
+        IntelTemperature(check);
     }
 
     private static HardwareMetrics Read(params HardwareDevice[] devices) => SensorSummary.Summarize(devices);
@@ -78,5 +79,16 @@ internal static class ReadingChecks
             "Registers that read back zero are missing, not cold");
         check(locked.CpuUsage == 0, "A real idle load of zero is kept");
         check(Read().CpuUsage is null && Read().Sensors.Count == 0, "No hardware, no readings");
+    }
+
+    // C1: "Distance to TjMax" is typed as a temperature but counts down to the limit.
+    private static void IntelTemperature(Action<bool, string> check)
+    {
+        foreach (var (real, limit) in new[] { (32d, 100d), (45d, 100d), (90d, 100d), (28d, 105d) })
+        {
+            var intel = Read(Intel(real, limit));
+            check(intel.CpuTemperatureMax == real && intel.CpuTemperature == real, $"Intel at {real} °C reads {intel.CpuTemperatureMax} °C (limit {limit})");
+        }
+        check(Read(Intel(32)).Sensors.Any(item => item.Name.EndsWith("Distance to TjMax")), "The distance stays in All Sensors");
     }
 }

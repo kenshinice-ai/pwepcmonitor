@@ -93,7 +93,8 @@ internal static class SensorSummary
                 }
                 else if (type == "Temperature")
                 {
-                    if (isCpu || IsCpuTemperatureSensor(device, name)) cpuTemps.Add(value);
+                    // "Distance to TjMax" counts down to the limit: the cooler the core, the higher it reads.
+                    if ((isCpu && !Has(name, "Distance to TjMax")) || IsCpuTemperatureSensor(device, name)) cpuTemps.Add(value);
                     if (isGpu || GpuTemperatureProvider.IsTemperatureSensor(device.Type, device.Name, name))
                         gpuTemperatureReadings.Add(new(vendor, device.Name, name, value, device.Id));
                     if (isMotherboard) motherboardTemps.Add(value);
@@ -170,7 +171,7 @@ internal static class SensorSummary
 
     private static bool IsCpuTemperatureSensor(HardwareDevice device, string name)
     {
-        if (IsGpu(device) || device.Type.Equals("Storage", StringComparison.OrdinalIgnoreCase)) return false;
+        if (IsGpu(device) || device.Type.Equals("Storage", StringComparison.OrdinalIgnoreCase) || Has(name, "Distance to TjMax")) return false;
         return Has(name, "CPU") || Has(name, "Package") || Has(name, "Tctl") || Has(name, "Tdie") || Has(name, "Core");
     }
 

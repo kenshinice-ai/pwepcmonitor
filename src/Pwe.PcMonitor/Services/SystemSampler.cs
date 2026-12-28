@@ -301,7 +301,14 @@ public sealed class SystemSampler : IDisposable
         hardware.HardwareType.ToString(),
         hardware.Name,
         hardware.Identifier.ToString(),
-        hardware.Sensors.Select(sensor => new SensorChannel(sensor.SensorType.ToString(), sensor.Name, sensor.Value)).ToArray());
+        hardware.Sensors.Select(Detach).ToArray());
+
+    private static SensorChannel Detach(ISensor sensor)
+    {
+        // The library keeps every reading of the last 24 hours for each sensor. Nothing here uses them.
+        if (sensor.ValuesTimeWindow != TimeSpan.Zero) sensor.ValuesTimeWindow = TimeSpan.Zero;
+        return new(sensor.SensorType.ToString(), sensor.Name, sensor.Value);
+    }
 
     private static IEnumerable<IHardware> Flatten(IEnumerable<IHardware> roots)
     {

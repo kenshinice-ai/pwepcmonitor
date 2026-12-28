@@ -20,7 +20,7 @@ internal sealed class WindowsMetricsReader
         var (networkName, ip, down, up) = ReadNetwork(now);
         var (total, available) = ReadMemory();
         var (diskName, diskTotal, diskFree) = ReadDisk();
-        var (hasBattery, batteryPercent, charging, onAc) = ReadBattery();
+        var battery = ReadBattery();
 
         return new BasicMetrics(
             ReadCpuUsage(),
@@ -35,10 +35,7 @@ internal sealed class WindowsMetricsReader
             down,
             up,
             TimeSpan.FromMilliseconds(GetTickCount64()),
-            hasBattery,
-            batteryPercent,
-            charging,
-            onAc,
+            battery,
             ReadProcesses(now));
     }
 
@@ -122,23 +119,9 @@ internal sealed class WindowsMetricsReader
         }
     }
 
-    private static (bool Present, int Percent, bool Charging, bool OnAc) ReadBattery()
-    {
-        try
-        {
-            var status = System.Windows.Forms.SystemInformation.PowerStatus;
-            var present = status.BatteryChargeStatus != System.Windows.Forms.BatteryChargeStatus.NoSystemBattery &&
-                          status.BatteryLifePercent >= 0;
-            var percent = present ? (int)Math.Round(status.BatteryLifePercent * 100) : 0;
-            var charging = present && status.BatteryChargeStatus.HasFlag(System.Windows.Forms.BatteryChargeStatus.Charging);
-            var onAc = status.PowerLineStatus == System.Windows.Forms.PowerLineStatus.Online;
-            return (present, percent, charging, onAc);
-        }
-        catch
-        {
-            return (false, 0, false, false);
-        }
-    }
+    private static BatteryStatus ReadBattery() => GetSystemPowerStatus(out var status)
+        ? BatteryStatus.Read(status.AcLine, status.BatteryFlag, status.BatteryLifePercent)
+        : default;
 
     private IReadOnlyList<ProcessReading> ReadProcesses(DateTimeOffset now)
     {
@@ -195,6 +178,21 @@ internal sealed class WindowsMetricsReader
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx status);
 
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetSystemPowerStatus(out SystemPowerStatus status);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct SystemPowerStatus
+    {
+        public byte AcLine;
+        public byte BatteryFlag;
+        public byte BatteryLifePercent;
+        public byte SystemStatusFlag;
+        public uint BatteryLifeTime;
+        public uint BatteryFullLifeTime;
+    }
+
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
     private struct MemoryStatusEx
     {
@@ -223,8 +221,5 @@ internal sealed record BasicMetrics(
     double? NetworkDown,
     double? NetworkUp,
     TimeSpan Uptime,
-    bool HasBattery,
-    int BatteryPercent,
-    bool BatteryCharging,
-    bool BatteryOnAc,
+    BatteryStatus Battery,
     IReadOnlyList<ProcessReading> Processes);

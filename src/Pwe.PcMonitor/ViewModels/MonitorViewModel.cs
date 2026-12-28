@@ -448,7 +448,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         if (!HasNetworkData)
             diagnostics.Add("Network adapter: unavailable");
         if (!HasBattery)
-            diagnostics.Add("Battery: no battery detected");
+            diagnostics.Add(Snapshot.BatteryUnknown ? "Battery: Windows cannot tell how full it is" : "Battery: no battery detected");
         AddDiagnostic(diagnostics, Snapshot.TemperatureStatus, "");
 
         return diagnostics

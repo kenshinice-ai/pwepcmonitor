@@ -63,6 +63,8 @@ public sealed record SystemSnapshot
     public double? NetworkUpBytesPerSecond { get; init; }
 
     public bool HasBattery { get; init; }
+    /// <summary>There is a battery, and Windows cannot say how full it is.</summary>
+    public bool BatteryUnknown { get; init; }
     public int BatteryPercent { get; init; }
     public bool BatteryCharging { get; init; }
     public bool BatteryOnAc { get; init; }

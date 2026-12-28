@@ -8,6 +8,7 @@ internal static class DailyUseChecks
     {
         Settings(check);
         Network(check);
+        Battery(check);
     }
 
     // C7: whatever the file holds, the monitor starts and keeps sampling.
@@ -36,5 +37,15 @@ internal static class DailyUseChecks
         check(AdapterChoice.Pick([("a-lan", true), ("wifi", true)], "wifi") == "wifi", "Two good adapters do not take turns");
         check(AdapterChoice.Pick([("virtual", false)], "wifi") == "virtual", "A lost adapter is let go");
         check(AdapterChoice.Pick([], "wifi") is null, "No adapter at all is no adapter");
+    }
+
+    // C11: "unknown" is 255, and used to read as 100% and charging.
+    private static void Battery(Action<bool, string> check)
+    {
+        check(BatteryStatus.Read(255, 255, 255) == new BatteryStatus(true, null, false, false), "An unknown battery has no percentage and is not charging");
+        check(!BatteryStatus.Read(1, 128, 255).Present, "A desktop PC has no battery");
+        check(BatteryStatus.Read(0, 4, 0) == new BatteryStatus(true, 0, false, false), "An empty battery is 0%");
+        check(BatteryStatus.Read(1, 9, 100) == new BatteryStatus(true, 100, true, true), "A full battery on power is 100% and charging");
+        check(BatteryStatus.Read(1, 0, 60) == new BatteryStatus(true, 60, false, true), "On power without charging says so");
     }
 }

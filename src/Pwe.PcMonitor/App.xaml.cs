@@ -53,7 +53,7 @@ public partial class App : System.Windows.Application
         var background = e.Args.Contains("--background", StringComparer.OrdinalIgnoreCase);
         if (!_smokeTest)
         {
-            // Before the log is cleared: a second launch must not wipe the running copy's log.
+            // Before a new log starts: a second launch must not move the running copy's log away.
             var restarted = e.Args.Contains(SensorAccessService.AfterRestartArgument, StringComparer.OrdinalIgnoreCase);
             _instance = AppInstance.Claim(AppInstance.DefaultName, restarted ? TimeSpan.FromSeconds(20) : TimeSpan.Zero);
             if (_instance is null)
@@ -63,7 +63,7 @@ public partial class App : System.Windows.Application
                 return;
             }
         }
-        AppDiagnostics.Clear();
+        AppDiagnostics.StartNewLog();
         AppDiagnostics.Write($"Starting PWE PC MONITOR {typeof(App).Assembly.GetName().Version}; safeMode={safeMode}; smokeTest={_smokeTest}");
 
         try

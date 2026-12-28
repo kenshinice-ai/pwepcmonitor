@@ -6,6 +6,7 @@ internal static class DailyUseChecks
 {
     public static void Run(Action<bool, string> check)
     {
+        Log(check);
         Settings(check);
         Network(check);
         Battery(check);
@@ -47,5 +48,22 @@ internal static class DailyUseChecks
         check(BatteryStatus.Read(0, 4, 0) == new BatteryStatus(true, 0, false, false), "An empty battery is 0%");
         check(BatteryStatus.Read(1, 9, 100) == new BatteryStatus(true, 100, true, true), "A full battery on power is 100% and charging");
         check(BatteryStatus.Read(1, 0, 60) == new BatteryStatus(true, 60, false, true), "On power without charging says so");
+    }
+
+    // C12: the log of a crash outlives the next start.
+    private static void Log(Action<bool, string> check)
+    {
+        var folder = Directory.CreateTempSubdirectory("pwe-logs-").FullName;
+        AppDiagnostics.TestFolder = folder;
+        AppDiagnostics.Write("crashed here");
+        AppDiagnostics.StartNewLog();
+        AppDiagnostics.Write("started again");
+        check(File.ReadAllText(Path.Combine(folder, "previous.log")).Contains("crashed here"), "The last log is kept");
+        check(!File.ReadAllText(Path.Combine(folder, "latest.log")).Contains("crashed here"), "The new log starts empty");
+        AppDiagnostics.StartNewLog();
+        AppDiagnostics.StartNewLog();
+        check(File.ReadAllText(Path.Combine(folder, "previous.log")).Contains("started again"), "Without a new log the last one stays");
+        AppDiagnostics.TestFolder = null;
+        Directory.Delete(folder, recursive: true);
     }
 }

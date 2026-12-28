@@ -2,6 +2,8 @@
 
 # PWE PC MONITOR
 
+[简体中文](README.zh-CN.md)
+
 **A calm Windows hardware monitor from PWE.**
 
 Current release version: **0.9.0**
@@ -91,9 +93,21 @@ Only one copy runs at a time in a Windows session. Starting the app again opens 
 
 Both downloads are self-contained and do not require a separate .NET installation.
 
-If Windows SmartScreen shows an unknown-publisher warning, choose **More info** and verify that the file came from the PWE PC MONITOR GitHub Release. Releases are not code-signed yet; see [Code signing policy](#code-signing-policy).
+A copy from the zip has no uninstaller. To remove it, turn **Launch at Login** off in its menu, quit the app, then delete its folder.
 
-If a machine has a hardware-specific sensor problem, start `PwePcMonitor.exe --safe-mode` once. Safe mode keeps the dashboard and Windows-native CPU, memory, disk, network, battery and process readings while skipping enhanced sensor-driver access. The app writes startup and sampling diagnostics to `%LOCALAPPDATA%\PWE\PC Monitor\logs\latest.log`.
+### If Windows stops the file
+
+Releases are not code-signed yet, so Windows cannot name the publisher. See [Code signing policy](#code-signing-policy).
+
+If you see **Windows protected your PC**:
+
+1. Open PowerShell in the download folder and run `Get-FileHash .\pwe-pc-monitor-win-x64-<version>-setup.exe`.
+2. Compare the result with the `.sha256` file from the same Release. Upper and lower case do not matter. If the two differ, delete the file.
+3. Choose **More info**, then **Run anyway**.
+
+If **Smart App Control** blocks the file, this PC cannot run the app until releases are signed. Windows 11 has no exception for a single app, and we do not ask you to switch that protection off.
+
+If a machine has a hardware-specific sensor problem, start `PwePcMonitor.exe --safe-mode` once. Safe mode keeps the dashboard and Windows-native CPU, memory, disk, network, battery and process readings while skipping enhanced sensor-driver access. The app writes startup and sampling diagnostics to `%LOCALAPPDATA%\PWE\PC Monitor\logs\latest.log`, and keeps the log of the last run beside it as `previous.log`.
 
 Motherboard temperature chips and CPU/GPU temperature channels may require the official [PawnIO Setup](https://github.com/namazso/PawnIO.Setup/releases) support used by LibreHardwareMonitor or an elevated process. Administrator mode and PawnIO are separate prerequisites. The administrator access ends when the app quits: a copy that **Launch at Login** started has none, so choose **Restart with access** again after each sign-in. When PawnIO is missing, choose **Get PawnIO** in the dashboard, Settings menu or tray menu; the app opens the official installer download in your browser. After completing the UAC install, choose **Recheck sensors** so the current monitor session reopens its hardware connection. PWE does not bundle, download silently or execute a kernel driver installer. Some laptops and proprietary controllers do not expose readable or controllable channels at all.
 

@@ -112,7 +112,7 @@ internal static class SensorSummary
                     if (Has(name, "Total")) cpuTotal = value;
                     // "CPU Core Max" is a summary of the others, not one more core.
                     else if (Has(name, "Core") && !Has(name, "Max"))
-                        cores.Add(new CoreReading(name, value, FindMatchingClock(device.Channels, name)));
+                        cores.Add(new CoreReading(name, value, CoreClock(device.Channels, name)));
                 }
                 else if (isGpu && type == "Power" && IsPackageLike(name))
                 {
@@ -192,12 +192,27 @@ internal static class SensorSummary
     private static bool IsPackageLike(string name) =>
         Has(name, "Package") || Has(name, "Board") || Has(name, "Total") || name.Equals("GPU", StringComparison.OrdinalIgnoreCase);
 
-    private static double? FindMatchingClock(IReadOnlyList<SensorChannel> channels, string loadName)
+    /// <summary>
+    /// The clock of the core a load belongs to. AMD and older Intel processors use the same number in
+    /// both names. Hybrid Intel processors name their clocks P-Core and E-Core, in the order in which
+    /// the loads count the cores.
+    /// </summary>
+    private static double? CoreClock(IReadOnlyList<SensorChannel> channels, string loadName)
     {
-        var suffix = loadName.Replace("CPU ", string.Empty, StringComparison.OrdinalIgnoreCase)
-            .Replace("Load", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
-        return channels.FirstOrDefault(channel => channel.Type == "Clock" &&
-            (Has(channel.Name, suffix) || Has(suffix, channel.Name))).Value;
+        if (CoreNumber(loadName) is not int number) return null;
+        var clocks = channels.Where(channel => channel.Type == "Clock" && IsCoreClock(channel.Name)).ToArray();
+        if (!clocks.Any(channel => Has(channel.Name, "P-Core") || Has(channel.Name, "E-Core")))
+            return clocks.FirstOrDefault(channel => CoreNumber(channel.Name) == number).Value;
+        var cores = channels.Where(channel => channel.Type == "Load").Select(channel => CoreNumber(channel.Name)).OfType<int>().Distinct().Count();
+        return clocks.Length == cores && number >= 1 && number <= cores ? clocks[number - 1].Value : null;
+    }
+
+    private static int? CoreNumber(string name)
+    {
+        var start = name.IndexOf("Core #", StringComparison.OrdinalIgnoreCase);
+        if (start < 0) return null;
+        var digits = new string(name[(start + 6)..].TakeWhile(char.IsAsciiDigit).ToArray());
+        return int.TryParse(digits, out var number) ? number : null;
     }
 
     private static string UnitFor(string type) => type switch

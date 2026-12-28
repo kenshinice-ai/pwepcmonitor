@@ -12,6 +12,7 @@ internal static class ReadingChecks
         BasicReadings(check);
         IntelTemperature(check);
         ProcessorClock(check);
+        CoreClocks(check);
     }
 
     private static HardwareMetrics Read(params HardwareDevice[] devices) => SensorSummary.Summarize(devices);
@@ -102,5 +103,20 @@ internal static class ReadingChecks
         check(Near(intel, 4000), $"Intel at 4000 MHz reads {intel:0} MHz");
         check(Read(Device("Cpu", "One core", new SensorChannel("Clock", "CPU Core", 3000), new SensorChannel("Clock", "Bus Speed", 100))).CpuClockMhz == 3000, "Single-core clock");
         check(Read(Device("Cpu", "Bus only", new SensorChannel("Clock", "Bus Speed", 100))).CpuClockMhz is null, "A bus clock alone is not a processor clock");
+    }
+
+    // C16: core 12 is not core 1.
+    private static void CoreClocks(Action<bool, string> check)
+    {
+        var cores = Read(Ryzen(cores: 12, step: 1)).Cores;
+        var wrong = cores.Where(core => core.ClockMhz != 4000 + int.Parse(core.Name.Split('#', ' ')[3])).Select(core => $"{core.Name}={core.ClockMhz}").ToArray();
+        check(cores.Count == 24 && wrong.Length == 0, $"Every thread shows its own core's clock {string.Join(", ", wrong)}");
+        // On hybrid Intel processors the loads count all cores and the clocks count each kind.
+        var hybrid = Read(Device("Cpu", "Intel hybrid",
+            new("Clock", "Bus Speed", 100), new("Clock", "P-Core #1", 4700), new("Clock", "P-Core #2", 4701), new("Clock", "E-Core #1", 3500),
+            new("Load", "CPU Core #1 Thread #1", 1), new("Load", "CPU Core #1 Thread #2", 1), new("Load", "CPU Core #2 Thread #1", 1), new("Load", "CPU Core #3", 1))).Cores;
+        check(hybrid.Select(core => core.ClockMhz).SequenceEqual(new double?[] { 4700, 4700, 4701, 3500 }), "P-cores and E-cores get their own clock");
+        check(Read(Device("Cpu", "Partial", new("Clock", "P-Core #1", 4700), new("Load", "CPU Core #1", 1), new("Load", "CPU Core #2", 1))).Cores.All(core => core.ClockMhz is null),
+            "Clocks that cannot be matched are left out");
     }
 }

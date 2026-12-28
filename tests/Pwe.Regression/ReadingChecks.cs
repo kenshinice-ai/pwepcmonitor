@@ -11,6 +11,7 @@ internal static class ReadingChecks
     {
         BasicReadings(check);
         IntelTemperature(check);
+        ProcessorClock(check);
     }
 
     private static HardwareMetrics Read(params HardwareDevice[] devices) => SensorSummary.Summarize(devices);
@@ -90,5 +91,16 @@ internal static class ReadingChecks
             check(intel.CpuTemperatureMax == real && intel.CpuTemperature == real, $"Intel at {real} °C reads {intel.CpuTemperatureMax} °C (limit {limit})");
         }
         check(Read(Intel(32)).Sensors.Any(item => item.Name.EndsWith("Distance to TjMax")), "The distance stays in All Sensors");
+    }
+
+    // C3: the bus and the time-weighted clocks are not cores.
+    private static void ProcessorClock(Action<bool, string> check)
+    {
+        var idle = Read(Ryzen()).CpuClockMhz;
+        check(Near(idle, 4000), $"Idle Ryzen at 4000 MHz reads {idle:0} MHz");
+        var intel = Read(Intel(45)).CpuClockMhz;
+        check(Near(intel, 4000), $"Intel at 4000 MHz reads {intel:0} MHz");
+        check(Read(Device("Cpu", "One core", new SensorChannel("Clock", "CPU Core", 3000), new SensorChannel("Clock", "Bus Speed", 100))).CpuClockMhz == 3000, "Single-core clock");
+        check(Read(Device("Cpu", "Bus only", new SensorChannel("Clock", "Bus Speed", 100))).CpuClockMhz is null, "A bus clock alone is not a processor clock");
     }
 }

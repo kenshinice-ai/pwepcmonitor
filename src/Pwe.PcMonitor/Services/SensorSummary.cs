@@ -99,7 +99,7 @@ internal static class SensorSummary
                         gpuTemperatureReadings.Add(new(vendor, device.Name, name, value, device.Id));
                     if (isMotherboard) motherboardTemps.Add(value);
                 }
-                else if (isCpu && type == "Clock" && value > 0)
+                else if (isCpu && type == "Clock" && value > 0 && IsCoreClock(name))
                 {
                     cpuClocks.Add(value);
                 }
@@ -183,6 +183,9 @@ internal static class SensorSummary
             (Has(item.Channel.Name, "Package") || Has(item.Channel.Name, "Tctl") || Has(item.Channel.Name, "Tdie") ||
              item.Channel.Name.Equals("CPU Core", StringComparison.OrdinalIgnoreCase)))
         .Channel.Value;
+
+    /// <summary>A core's own clock: not the bus, not the time-weighted clock of a sleeping core, not an average.</summary>
+    private static bool IsCoreClock(string name) => Has(name, "Core") && !Has(name, "Effective") && !Has(name, "Average");
 
     private static bool IsFanControlName(string name) => Has(name, "Fan") || Has(name, "Pump") || Has(name, "Cool");
 

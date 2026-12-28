@@ -33,4 +33,7 @@
     <Resource Include="Resources\Fonts\Inter.ttf" />
     <Resource Include="Resources\Fonts\PlayfairDisplay.ttf" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Pwe.WindowsRegression" />
+  </ItemGroup>
 </Project>

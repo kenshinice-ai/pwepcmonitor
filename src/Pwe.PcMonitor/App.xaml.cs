@@ -154,8 +154,10 @@ public partial class App : System.Windows.Application
     {
         var menu = new Forms.ContextMenuStrip
         {
+            // Without this column Windows Forms draws no check marks at all.
+            ShowCheckMargin = true,
             ShowImageMargin = false,
-            Renderer = new Forms.ToolStripProfessionalRenderer(new PweColorTable())
+            Renderer = new TrayMenuRenderer()
         };
         menu.Items.Add("Open Dashboard", null, (_, _) => ShowWindow());
         menu.Items.Add(new Forms.ToolStripSeparator());
@@ -204,6 +206,12 @@ public partial class App : System.Windows.Application
 
         menu.Items.Add(new Forms.ToolStripSeparator());
         menu.Items.Add("Quit PWE PC MONITOR", null, (_, _) => ExitApplication());
+        foreach (var item in menu.Items.OfType<Forms.ToolStripMenuItem>())
+        {
+            if (item.DropDown is not Forms.ToolStripDropDownMenu submenu) continue;
+            submenu.ShowCheckMargin = item != diagnostics;
+            submenu.ShowImageMargin = false;
+        }
         menu.Opening += (_, _) => RefreshTrayChecks(menu);
         return menu;
     }
@@ -408,20 +416,4 @@ public partial class App : System.Windows.Application
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool DestroyIcon(IntPtr handle);
-
-    private sealed class PweColorTable : Forms.ProfessionalColorTable
-    {
-        private static Color Background => ThemeManager.IsDark ? Color.FromArgb(21, 34, 57) : Color.White;
-        private static Color Hover => ThemeManager.IsDark ? Color.FromArgb(44, 58, 81) : Color.FromArgb(237, 234, 228);
-        private static Color Border => ThemeManager.IsDark ? Color.FromArgb(38, 52, 75) : Color.FromArgb(227, 223, 216);
-
-        public override Color ToolStripDropDownBackground => Background;
-        public override Color MenuItemSelected => Hover;
-        public override Color MenuItemSelectedGradientBegin => Hover;
-        public override Color MenuItemSelectedGradientEnd => Hover;
-        public override Color MenuBorder => Border;
-        public override Color MenuItemBorder => Border;
-        public override Color SeparatorDark => Border;
-        public override Color SeparatorLight => Border;
-    }
 }

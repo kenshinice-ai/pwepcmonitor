@@ -119,6 +119,22 @@ internal static class Program
         palette.Invoke(null, [true, false, true]);
         Check(((SolidColorBrush)app.Resources["WidgetSurfaceBrush"]).Color.A < 255, "Transparency returns when enabled");
 
+        // U3: the tray menu must be readable in both themes, and show what is switched on.
+        foreach (var dark in new[] { true, false })
+        {
+            palette.Invoke(null, [dark, false, false]);
+            using var menu = new System.Windows.Forms.ContextMenuStrip { ShowCheckMargin = true, ShowImageMargin = false, Renderer = new TrayMenuRenderer() };
+            var item = new System.Windows.Forms.ToolStripMenuItem("Show Floating Widget");
+            menu.Items.Add(item);
+            menu.CreateControl();
+            menu.PerformLayout();
+            var off = Paint(menu);
+            item.Checked = true;
+            var on = Paint(menu);
+            Check(off.Contrast > 100, $"Tray menu text stands out ({(dark ? "dark" : "light")}, {off.Contrast:0})");
+            Check(on.Ink > off.Ink + 5, $"A check mark is drawn ({(dark ? "dark" : "light")}, {off.Ink} to {on.Ink} pixels)");
+        }
+
         var animated = new Border { Opacity = 0.35 };
         var fade = new ReversibleFade(animated);
         var obsoleteCompletion = false;
@@ -173,6 +189,24 @@ internal static class Program
             Check(stopped.IsCompletedSuccessfully, "Exit waits for sampling without blocking Dispatcher");
         }
         Console.WriteLine($"{count} Windows regression checks passed.");
+    }
+
+    /// <summary>How far the strongest pixel is from the menu's background, and how many pixels are drawn on.</summary>
+    private static (double Contrast, int Ink) Paint(System.Windows.Forms.ContextMenuStrip menu)
+    {
+        using var bitmap = new System.Drawing.Bitmap(menu.Width, menu.Height);
+        menu.DrawToBitmap(bitmap, new System.Drawing.Rectangle(0, 0, menu.Width, menu.Height));
+        var background = bitmap.GetPixel(menu.Width - 6, menu.Height / 2).GetBrightness();
+        var strongest = 0d;
+        var ink = 0;
+        for (var x = 3; x < menu.Width - 3; x++)
+            for (var y = 4; y < menu.Height - 4; y++)
+            {
+                var distance = Math.Abs(bitmap.GetPixel(x, y).GetBrightness() - background) * 255;
+                strongest = Math.Max(strongest, distance);
+                if (distance > 80) ink++;
+            }
+        return (strongest, ink);
     }
 
     private static void Pump(Application app, TimeSpan duration)

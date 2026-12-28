@@ -62,6 +62,7 @@ internal static class SensorSummary
             var isCpu = IsCpu(device);
             var isGpu = IsGpu(device);
             var isMotherboard = IsMotherboard(device);
+            if (isGpu && CardPower(device) is double cardPower) gpuPowers.Add(cardPower);
             var vendor = isGpu ? GpuTemperatureProvider.Detect(device.Type, device.Name) : GpuVendor.Unknown;
             if (isCpu) processorName ??= device.Name;
             if (isGpu)
@@ -103,7 +104,7 @@ internal static class SensorSummary
                 {
                     cpuClocks.Add(value);
                 }
-                else if (isCpu && type == "Power" && IsPackageLike(name))
+                else if (isCpu && type == "Power" && Has(name, "Package"))
                 {
                     cpuPowers.Add(value);
                 }
@@ -113,10 +114,6 @@ internal static class SensorSummary
                     // "CPU Core Max" is a summary of the others, not one more core.
                     else if (Has(name, "Core") && !Has(name, "Max"))
                         cores.Add(new CoreReading(name, value, CoreClock(device.Channels, name)));
-                }
-                else if (isGpu && type == "Power" && IsPackageLike(name))
-                {
-                    gpuPowers.Add(value);
                 }
                 else if (isGpu && type == "Load" && (Has(name, "Core") || Has(name, "D3D")))
                 {
@@ -189,8 +186,17 @@ internal static class SensorSummary
 
     private static bool IsFanControlName(string name) => Has(name, "Fan") || Has(name, "Pump") || Has(name, "Cool");
 
-    private static bool IsPackageLike(string name) =>
-        Has(name, "Package") || Has(name, "Board") || Has(name, "Total") || name.Equals("GPU", StringComparison.OrdinalIgnoreCase);
+    /// <summary>One number for each card. Its total already contains its chip, so they are never added.</summary>
+    private static double? CardPower(HardwareDevice device)
+    {
+        var powers = device.Channels.Where(channel => channel.Type == "Power" && channel.Value is double value && double.IsFinite(value)).ToArray();
+        foreach (var part in new[] { "Total", "Board", "Package" })
+        {
+            var found = powers.FirstOrDefault(channel => Has(channel.Name, part));
+            if (found.Value is not null) return found.Value;
+        }
+        return powers.FirstOrDefault(channel => channel.Name.Equals("GPU", StringComparison.OrdinalIgnoreCase)).Value;
+    }
 
     /// <summary>
     /// The clock of the core a load belongs to. AMD and older Intel processors use the same number in

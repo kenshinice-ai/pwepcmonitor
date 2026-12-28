@@ -13,6 +13,7 @@ internal static class ReadingChecks
         IntelTemperature(check);
         ProcessorClock(check);
         CoreClocks(check);
+        GraphicsPower(check);
     }
 
     private static HardwareMetrics Read(params HardwareDevice[] devices) => SensorSummary.Summarize(devices);
@@ -118,5 +119,16 @@ internal static class ReadingChecks
         check(hybrid.Select(core => core.ClockMhz).SequenceEqual(new double?[] { 4700, 4700, 4701, 3500 }), "P-cores and E-cores get their own clock");
         check(Read(Device("Cpu", "Partial", new("Clock", "P-Core #1", 4700), new("Load", "CPU Core #1", 1), new("Load", "CPU Core #2", 1))).Cores.All(core => core.ClockMhz is null),
             "Clocks that cannot be matched are left out");
+    }
+
+    // C4: a card's total already contains its chip.
+    private static void GraphicsPower(Action<bool, string> check)
+    {
+        var arc = Device("GpuIntel", "Intel Arc A770", new("Power", "GPU Package", 120), new("Power", "GPU Total", 150));
+        var nvidia = Device("GpuNvidia", "NVIDIA GeForce RTX 3070", new SensorChannel("Power", "GPU Package", 80));
+        check(Read(arc).GpuPowerWatts == 150, $"Arc draws 150 W and reads {Read(arc).GpuPowerWatts} W");
+        check(Read(arc, nvidia).GpuPowerWatts == 230, "Two cards still add up");
+        var reversed = arc with { Channels = arc.Channels.Reverse().ToArray() };
+        check(Read(reversed).GpuPowerWatts == 150, "The order of the channels does not matter");
     }
 }

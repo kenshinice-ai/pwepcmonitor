@@ -16,6 +16,7 @@ internal static class ReadingChecks
         GraphicsPower(check);
         BoardTemperatures(check);
         OverallState(check);
+        Fans(check);
     }
 
     private static HardwareMetrics Read(params HardwareDevice[] devices) => SensorSummary.Summarize(devices);
@@ -161,5 +162,21 @@ internal static class ReadingChecks
         check(warm.OverallHealth == HealthState.Warm && warm.OverallCause == "CPU 82°", "Warm names the processor");
         var hot = new SystemSnapshot { CpuTemperature = 70, GpuTemperature = 95 };
         check(hot.OverallHealth == HealthState.Hot && hot.OverallCause == "GPU 95°", "Hot names the graphics card");
+    }
+
+    // U11: six connectors, two in use, and two graphics cards of one model.
+    private static void Fans(Action<bool, string> check)
+    {
+        HardwareDevice Board(double third) => new("SuperIO", "Nuvoton NCT6798D", "/lpc/nct6798d", Enumerable.Range(1, 6)
+            .Select(i => new SensorChannel("Fan", $"Fan #{i}", i == 1 ? 900 : i == 3 ? third : 0)).ToArray());
+        HardwareDevice Card(int i, double rpm) => new("GpuNvidia", "RTX 4080", $"/gpu-nvidia/{i}", [new SensorChannel("Fan", "GPU Fan", rpm)]);
+
+        var headers = new FanHeaders();
+        var all = SensorSummary.Summarize([Board(0), Card(0, 0)]).Fans;
+        check(all.Select(fan => fan.Name).Distinct().Count() == all.Count && all.All(fan => !fan.Name.Contains("Nuvoton")), "Every fan has its own short name");
+        check(headers.InUse(all).Select(fan => fan.Name).SequenceEqual(["Fan #1", "GPU Fan"]), "Empty connectors go, a resting graphics card stays");
+        check(headers.InUse(SensorSummary.Summarize([Board(700)]).Fans).Count == 2, "A connector appears when its fan turns");
+        check(headers.InUse(SensorSummary.Summarize([Board(0)]).Fans).Count == 2, "It stays when the fan stops again");
+        check(SensorSummary.Summarize([Card(0, 1200), Card(1, 1500)]).Fans.Select(fan => fan.Name).SequenceEqual(["RTX 4080 · GPU Fan", "RTX 4080 · GPU Fan (2)"]), "Two cards of one model keep both fans");
     }
 }

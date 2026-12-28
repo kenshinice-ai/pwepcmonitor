@@ -2,6 +2,13 @@ namespace Pwe.PcMonitor.Models;
 
 public sealed record FanReading(string Name, double? Rpm, double? Percent = null)
 {
+    /// <summary>With the device it hangs on, for the tooltip.</summary>
+    public string FullName { get; init; } = Name;
+    /// <summary>Tells two fans with one name apart.</summary>
+    public string Id { get; init; } = Name;
+    /// <summary>A connector on the main board, which may have nothing on it.</summary>
+    public bool OnBoard { get; init; }
+
     public string DisplayValue => Rpm is >= 0
         ? $"{Rpm:0} rpm"
         : Percent is double percent && percent >= 0
@@ -71,6 +78,8 @@ public sealed record SystemSnapshot
 
     public IReadOnlyList<CoreReading> Cores { get; init; } = [];
     public IReadOnlyList<FanReading> Fans { get; init; } = [];
+    /// <summary>Board connectors that never turned since the app started, left out of Fans.</summary>
+    public int IdleFanHeaders { get; init; }
     public IReadOnlyList<ProcessReading> Processes { get; init; } = [];
     public IReadOnlyList<SensorReading> Sensors { get; init; } = [];
 

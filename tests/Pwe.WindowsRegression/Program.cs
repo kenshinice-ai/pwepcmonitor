@@ -72,6 +72,8 @@ internal static class Program
         Check(vm.MachineSummary.StartsWith("Readings are 30 s old"), "A stuck driver is shown in the header");
         apply.Invoke(vm, [new SystemSnapshot { Timestamp = DateTimeOffset.Now, CpuUsage = 5 }]);
         Check(vm.StaleNotice == "", "Fresh readings clear the notice");
+        apply.Invoke(vm, [new SystemSnapshot { Fans = [new FanReading("CPU Fan", 800), new FanReading("GPU Fan", 1900), new FanReading("Pump", null, 60)] }]);
+        Check(vm.FanValue == "1900 rpm" && vm.FanSub == "fastest of 3", "The widget shows the fastest fan");
         foreach (var (size, header) in new[] { (8, "8 GB"), (16, "16 GB"), (32, "32 GB"), (64, "64 GB") })
             Check(MonitorViewModel.FormatBytes((ulong)size << 30, oneDecimal: false) == header, $"{size} GB of memory reads {header}");
         Check(MonitorViewModel.FormatBytes(512_110_190_592) == "477 GB", "A 512 GB drive reads as in Explorer");

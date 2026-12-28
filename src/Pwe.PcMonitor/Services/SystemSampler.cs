@@ -6,6 +6,7 @@ namespace Pwe.PcMonitor.Services;
 public sealed class SystemSampler : IDisposable
 {
     private readonly WindowsMetricsReader _windows = new();
+    private readonly FanHeaders _fanHeaders = new();
     private readonly bool _enableEnhancedSensors;
     private Computer? _computer;
     private Task? _opening;
@@ -30,6 +31,7 @@ public sealed class SystemSampler : IDisposable
         {
             var basic = _windows.Read();
             var hardware = _enableEnhancedSensors ? ReadHardware() : new HardwareMetrics();
+            var fans = _fanHeaders.InUse(hardware.Fans);
 
             return new SystemSnapshot
             {
@@ -70,7 +72,8 @@ public sealed class SystemSampler : IDisposable
                 BatteryOnAc = basic.Battery.OnAc,
                 Processes = basic.Processes,
                 Cores = hardware.Cores,
-                Fans = hardware.Fans,
+                Fans = fans,
+                IdleFanHeaders = hardware.Fans.Count - fans.Count,
                 Sensors = hardware.Sensors
             };
         }

@@ -145,12 +145,13 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     public string BatteryValue => $"{Snapshot.BatteryPercent}%";
     public string BatteryState => Snapshot.BatteryCharging ? "charging" : Snapshot.BatteryOnAc ? "on power" : "on battery";
     public string FanSummary => Fans.Count == 0 ? "No readable fan sensors" : $"{Fans.Count} readable channel{(Fans.Count == 1 ? "" : "s")}";
-    public string FanValue => Fans.FirstOrDefault()?.DisplayValue ?? "—";
+    private FanReading? FastestFan => Fans.OrderByDescending(fan => fan.Rpm ?? -1).ThenByDescending(fan => fan.Percent).FirstOrDefault();
+    public string FanValue => FastestFan?.DisplayValue ?? "—";
     public string FanSub => Fans.Count switch
     {
         0 => "no readable channel",
-        1 => "fan channel",
-        _ => $"{Fans.Count} channels"
+        1 => FastestFan!.Name,
+        _ => $"fastest of {Fans.Count}"
     };
     public string SensorAccessHint => NeedsSensorAccess
         ? Snapshot.SensorStatus.Contains("PawnIO", StringComparison.OrdinalIgnoreCase)
@@ -462,7 +463,9 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         if (!HasMotherboardTemperature)
             diagnostics.Add("Motherboard temperature: no readable channel");
         if (!HasFans)
-            diagnostics.Add("Fan RPM: no readable channel");
+            diagnostics.Add(Snapshot.IdleFanHeaders > 0 ? "Fans: none has turned since the app started" : "Fan RPM: no readable channel");
+        else if (Snapshot.IdleFanHeaders > 0)
+            diagnostics.Add($"Fans: {Snapshot.IdleFanHeaders} board connector{(Snapshot.IdleFanHeaders == 1 ? " has" : "s have")} not turned since the start; see All Sensors");
         if (HasDiskData && !HasDiskTemperature)
             diagnostics.Add("SSD temperature: no readable channel");
         if (HasDiskData && !HasDiskRead)

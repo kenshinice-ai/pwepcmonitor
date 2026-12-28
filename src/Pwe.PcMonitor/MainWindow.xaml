@@ -246,10 +246,14 @@
                             </Border.Style>
                             <StackPanel>
                                 <TextBlock Text="FANS" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
-                                <ItemsControl ItemsSource="{Binding Fans}" MaxHeight="125">
+                                <ItemsControl ItemsSource="{Binding Fans}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Grid Margin="0,3"><TextBlock Text="{Binding Name}" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" MaxWidth="105" /><TextBlock Text="{Binding DisplayValue}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
+                                            <Grid Margin="0,3" ToolTip="{Binding FullName}">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Name}" Foreground="{DynamicResource MutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,0,6,0" />
+                                                <TextBlock Grid.Column="1" Text="{Binding DisplayValue}" FontWeight="SemiBold" />
+                                            </Grid>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>

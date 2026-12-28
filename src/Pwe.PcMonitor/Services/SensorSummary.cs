@@ -43,7 +43,7 @@ internal static class SensorSummary
     public static HardwareMetrics Summarize(IReadOnlyList<HardwareDevice> devices)
     {
         var sensors = new List<SensorReading>();
-        var fans = new Dictionary<string, FanReading>(StringComparer.OrdinalIgnoreCase);
+        var fans = new Dictionary<string, (HardwareDevice Device, FanReading Reading)>(StringComparer.OrdinalIgnoreCase);
         var cores = new List<CoreReading>();
         var cpuTemps = new List<double>();
         var boardCpuTemps = new List<double>();
@@ -85,13 +85,11 @@ internal static class SensorSummary
 
                 if (type == "Fan")
                 {
-                    var fanName = $"{device.Name} · {name}";
-                    fans[fanName] = new FanReading(fanName, value);
+                    fans[$"{device.Id}/{name}"] = (device, new FanReading(name, value));
                 }
                 else if (type is "Control" or "Level" && IsFanControlName(name))
                 {
-                    var fanName = $"{device.Name} · {name}";
-                    if (!fans.ContainsKey(fanName)) fans[fanName] = new FanReading(fanName, null, value);
+                    fans.TryAdd($"{device.Id}/{name}", (device, new FanReading(name, null, value)));
                 }
                 else if (type == "Temperature")
                 {
@@ -158,7 +156,7 @@ internal static class SensorSummary
             GpuPowerWatts = SumOrNull(gpuPowers),
             MotherboardTemperature = BoardTemperature(motherboardTemps),
             Cores = cores.Take(32).ToArray(),
-            Fans = fans.Values.OrderBy(item => item.Name).ToArray(),
+            Fans = NameFans(fans),
             Sensors = sensors.OrderBy(item => item.Group).ThenBy(item => item.Type).ThenBy(item => item.Name).ToArray()
         };
     }
@@ -204,6 +202,24 @@ internal static class SensorSummary
         var sorted = readings.Select(item => item.Value).Where(value => value > 0).Order().ToArray();
         return sorted.Length == 0 ? null : sorted[(sorted.Length - 1) / 2];
     }
+
+    /// <summary>The short name where it is the only one, with the device in front where it is not.</summary>
+    private static FanReading[] NameFans(IReadOnlyDictionary<string, (HardwareDevice Device, FanReading Reading)> fans) => fans
+        .GroupBy(item => item.Value.Reading.Name, StringComparer.OrdinalIgnoreCase)
+        .SelectMany(group => group.Select((item, index) =>
+        {
+            var full = $"{item.Value.Device.Name} · {group.Key}";
+            var sameDeviceName = group.Take(index).Count(other => other.Value.Device.Name == item.Value.Device.Name);
+            return item.Value.Reading with
+            {
+                Name = group.Count() == 1 ? group.Key : sameDeviceName == 0 ? full : $"{full} ({sameDeviceName + 1})",
+                FullName = full,
+                Id = item.Key,
+                OnBoard = IsMotherboard(item.Value.Device)
+            };
+        }))
+        .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase)
+        .ToArray();
 
     private static bool IsFanControlName(string name) => Has(name, "Fan") || Has(name, "Pump") || Has(name, "Cool");
 

@@ -18,6 +18,7 @@ PWE PC MONITOR 是 Mac 版 [PWE Monitor](https://github.com/kenshinice-ai/pwemac
 - CPU 和显卡的占用、频率、温度、功耗。电脑没有提供的项目不显示，也不估算。
 - 手动整理内存。它只收回其他程序暂时不用的内存，不结束任何程序。
 - 只读取硬件，没有风扇控制。
+- 中文或英文界面，默认跟随 Windows。在菜单的 **Language · 语言** 里切换。
 
 ## 下载和安装
 
@@ -48,14 +49,14 @@ PWE PC MONITOR 是 Mac 版 [PWE Monitor](https://github.com/kenshinice-ai/pwemac
 
 不少电脑要走两步：
 
-1. 点 **Get PawnIO**，安装 PawnIO。它是另一家开发的免费 Windows 驱动，不随本程序附带。
-2. 点 **Restart with access**，在 Windows 的询问里点「是」。
+1. 点 **获取 PawnIO**，安装 PawnIO。它是另一家开发的免费 Windows 驱动，不随本程序附带。
+2. 点 **以管理员重启**，在 Windows 的询问里点「是」。
 
 权限在程序退出时就结束。每次登录后要看 CPU 温度，就再做一次第 2 步。有些笔记本不提供这些读数，做完两步也没有。
 
 ## 遇到问题
 
-点 **设置 → Sensor diagnostics → Copy diagnostics**，把文字贴到 [Issues](https://github.com/kenshinice-ai/pwepcmonitor/issues)。里面只有硬件和读数，没有电脑名、用户名、地址和序列号。
+点 **设置 → 传感器诊断 → 复制诊断信息**，把文字贴到 [Issues](https://github.com/kenshinice-ai/pwepcmonitor/issues)。里面只有硬件和读数，没有电脑名、用户名、地址和序列号。
 
 程序打不开时，用 `PwePcMonitor.exe --safe-mode` 启动一次。日志在 `%LOCALAPPDATA%\PWE\PC Monitor\logs`，`previous.log` 是上一次的。
 

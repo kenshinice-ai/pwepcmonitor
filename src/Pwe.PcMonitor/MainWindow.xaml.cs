@@ -4,7 +4,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Data;
 using Forms = System.Windows.Forms;
+using static Pwe.PcMonitor.Services.Localizer;
 using Pwe.PcMonitor.Models;
 using Pwe.PcMonitor.Services;
 using Pwe.PcMonitor.ViewModels;
@@ -23,6 +25,7 @@ public partial class MainWindow : Window
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = viewModel;
+        SetBinding(LanguageProperty, new Binding(nameof(Localizer.Tag)) { Source = Current, ConverterCulture = System.Globalization.CultureInfo.InvariantCulture });
         SetRefreshSelection(viewModel.RefreshSeconds);
         IsVisibleChanged += (_, e) => { if (e.NewValue is false) _viewModel.DashboardClosed(); };
     }
@@ -124,29 +127,30 @@ public partial class MainWindow : Window
     {
         var menu = new ContextMenu();
         menu.Items.Add(CreateThemeMenu());
+        menu.Items.Add(CreateLanguageMenu());
         menu.Items.Add(CreateDiagnosticsMenu());
-        menu.Items.Add(CreateCheckedItem("Show All Sensors", _viewModel.ShowSensors, () => _viewModel.ToggleSensors()));
-        menu.Items.Add(CreateCheckedItem("Show Floating Widget", _viewModel.ShowFloatingWidget, () => ((App)Application.Current).ToggleFloatingWindow()));
+        menu.Items.Add(CreateCheckedItem(T("Show All Sensors"), _viewModel.ShowSensors, () => _viewModel.ToggleSensors()));
+        menu.Items.Add(CreateCheckedItem(T("Show Floating Widget"), _viewModel.ShowFloatingWidget, () => ((App)Application.Current).ToggleFloatingWindow()));
         menu.Items.Add(new Separator());
-        menu.Items.Add(CreateCheckedItem("Launch at Login", StartupService.IsEnabled, ((App)Application.Current).ToggleStartup));
-        var optimizeMemory = CreateActionItem("Optimize memory", () => _ = ConfirmAndOptimizeMemoryAsync());
+        menu.Items.Add(CreateCheckedItem(T("Launch at Login"), StartupService.IsEnabled, ((App)Application.Current).ToggleStartup));
+        var optimizeMemory = CreateActionItem(T("Optimize memory"), () => _ = ConfirmAndOptimizeMemoryAsync());
         optimizeMemory.IsEnabled = _viewModel.CanOptimizeMemory;
         menu.Items.Add(optimizeMemory);
         menu.Items.Add(new Separator());
-        menu.Items.Add(CreateActionItem("Get PawnIO", ((App)Application.Current).OpenPawnIoInstaller));
-        menu.Items.Add(CreateActionItem("Recheck sensors", ((App)Application.Current).RecheckSensors));
-        menu.Items.Add(CreateActionItem("Restart with access", ((App)Application.Current).RestartAsAdministrator));
-        menu.Items.Add(CreateActionItem("Open sensor support guide", ((App)Application.Current).OpenSensorGuide));
+        menu.Items.Add(CreateActionItem(T("Get PawnIO"), ((App)Application.Current).OpenPawnIoInstaller));
+        menu.Items.Add(CreateActionItem(T("Recheck sensors"), ((App)Application.Current).RecheckSensors));
+        menu.Items.Add(CreateActionItem(T("Restart with access"), ((App)Application.Current).RestartAsAdministrator));
+        menu.Items.Add(CreateActionItem(T("Open sensor support guide"), ((App)Application.Current).OpenSensorGuide));
         menu.Items.Add(new Separator());
         // The app's "About": the only place it mentions support. See ProjectLinks.
         menu.Items.Add(CreateVersionItem());
-        menu.Items.Add(CreateActionItem("Source code on GitHub", () => ProjectLinks.Open(ProjectLinks.Repository)));
-        menu.Items.Add(CreateActionItem("Support PWE…", () => ProjectLinks.Open(ProjectLinks.Support)));
+        menu.Items.Add(CreateActionItem(T("Source code on GitHub"), () => ProjectLinks.Open(ProjectLinks.Repository)));
+        menu.Items.Add(CreateActionItem(T("Support PWE…"), () => ProjectLinks.Open(ProjectLinks.Support)));
         menu.Items.Add(new Separator());
-        var hide = new System.Windows.Controls.MenuItem { Header = "Hide Dashboard" };
+        var hide = new System.Windows.Controls.MenuItem { Header = T("Hide Dashboard") };
         hide.Click += (_, _) => Hide();
         menu.Items.Add(hide);
-        var quit = new System.Windows.Controls.MenuItem { Header = "Quit PWE PC MONITOR" };
+        var quit = new System.Windows.Controls.MenuItem { Header = T("Quit PWE PC MONITOR") };
         quit.Click += (_, _) => ((App)System.Windows.Application.Current).ExitApplication();
         menu.Items.Add(quit);
         menu.PlacementTarget = SettingsButton;
@@ -161,15 +165,15 @@ public partial class MainWindow : Window
 
     private System.Windows.Controls.MenuItem CreateDiagnosticsMenu()
     {
-        var root = new System.Windows.Controls.MenuItem { Header = "Sensor diagnostics" };
-        root.Items.Add(CreateActionItem("Copy diagnostics", ((App)Application.Current).CopyDiagnostics));
+        var root = new System.Windows.Controls.MenuItem { Header = T("Sensor diagnostics") };
+        root.Items.Add(CreateActionItem(T("Copy diagnostics"), ((App)Application.Current).CopyDiagnostics));
         root.Items.Add(new Separator());
         var diagnostics = _viewModel.SensorDiagnostics;
         if (diagnostics.Count == 0)
         {
             root.Items.Add(new System.Windows.Controls.MenuItem
             {
-                Header = "All displayed channels are readable",
+                Header = T("All displayed channels are readable"),
                 IsEnabled = false
             });
             return root;
@@ -190,20 +194,28 @@ public partial class MainWindow : Window
     /// <summary>The app never looks for updates by itself, so this is the way to find one.</summary>
     private static System.Windows.Controls.MenuItem CreateVersionItem()
     {
-        var item = CreateActionItem($"Version {ProjectLinks.Version} · see all releases", () => ProjectLinks.Open(ProjectLinks.Releases));
-        item.ToolTip = "Opens the download page in your browser. The app does not check for updates by itself.";
+        var item = CreateActionItem(T("Version {0} · see all releases", ProjectLinks.Version), () => ProjectLinks.Open(ProjectLinks.Releases));
+        item.ToolTip = T("Opens the download page in your browser. The app does not check for updates by itself.");
         return item;
     }
 
     private System.Windows.Controls.MenuItem CreateThemeMenu()
     {
-        var root = new System.Windows.Controls.MenuItem { Header = "Theme" };
+        var root = new System.Windows.Controls.MenuItem { Header = T("Theme") };
         foreach (var theme in Enum.GetValues<ThemePreference>())
         {
-            var item = new System.Windows.Controls.MenuItem { Header = theme.ToString(), IsCheckable = true, IsChecked = _viewModel.Theme == theme, Tag = theme };
+            var item = new System.Windows.Controls.MenuItem { Header = Choices.Name(theme), IsCheckable = true, IsChecked = _viewModel.Theme == theme, Tag = theme };
             item.Click += (_, _) => _viewModel.SetTheme((ThemePreference)item.Tag);
             root.Items.Add(item);
         }
+        return root;
+    }
+
+    private System.Windows.Controls.MenuItem CreateLanguageMenu()
+    {
+        var root = new System.Windows.Controls.MenuItem { Header = Choices.LanguageTitle };
+        foreach (var language in Enum.GetValues<LanguagePreference>())
+            root.Items.Add(CreateCheckedItem(Choices.Name(language), _viewModel.Language == language, () => _viewModel.SetLanguage(language)));
         return root;
     }
 

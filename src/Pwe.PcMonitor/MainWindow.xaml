@@ -119,7 +119,7 @@
                                         </Style.Triggers>
                                     </Style>
                                 </StackPanel.Style>
-                                <TextBlock Text="POWER" Style="{StaticResource SectionLabelStyle}" />
+                                <TextBlock Text="{controls:T 'POWER'}" Style="{StaticResource SectionLabelStyle}" />
                                 <TextBlock Text="{Binding PowerValue}" Style="{StaticResource HeroValueStyle}"
                                            Foreground="{Binding PowerHealth, Converter={StaticResource HealthBrush}}"
                                            Visibility="{Binding HasPowerData, Converter={StaticResource BoolVisibility}}" />
@@ -135,7 +135,7 @@
                     <Border Style="{StaticResource CardStyle}" Margin="0,0,0,13">
                         <StackPanel>
                             <DockPanel Margin="0,0,0,12">
-                                <TextBlock Text="PROCESSOR" Style="{StaticResource SectionLabelStyle}" />
+                                <TextBlock Text="{controls:T 'PROCESSOR'}" Style="{StaticResource SectionLabelStyle}" />
                                 <TextBlock Text="{Binding Snapshot.ProcessorName}" Style="{StaticResource MutedTextStyle}"
                                            DockPanel.Dock="Right" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" MaxWidth="245" />
                             </DockPanel>
@@ -175,20 +175,20 @@
                                 </Style>
                             </Border.Style>
                             <StackPanel>
-                                <TextBlock Text="THERMALS" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,10" />
-                                <Grid Margin="0,3" Visibility="{Binding HasCpuAverageTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="CPU package" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding CpuAverageTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
-                                <Grid Margin="0,3" Visibility="{Binding HasCpuMaxTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="CPU max" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding CpuMaxTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{Binding CpuHealth, Converter={StaticResource HealthBrush}}" /></Grid>
+                                <TextBlock Text="{controls:T 'THERMALS'}" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,10" />
+                                <Grid Margin="0,3" Visibility="{Binding HasCpuAverageTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="{controls:T 'CPU package'}" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding CpuAverageTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
+                                <Grid Margin="0,3" Visibility="{Binding HasCpuMaxTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="{controls:T 'CPU max'}" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding CpuMaxTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{Binding CpuHealth, Converter={StaticResource HealthBrush}}" /></Grid>
                                 <Grid Margin="0,3" Visibility="{Binding HasGpuTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="GPU" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding GpuTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{Binding GpuHealth, Converter={StaticResource HealthBrush}}" /></Grid>
-                                <Grid Margin="0,3" Visibility="{Binding HasMotherboardTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="Board" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding MotherboardTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
+                                <Grid Margin="0,3" Visibility="{Binding HasMotherboardTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="{controls:T 'Board'}" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding MotherboardTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
                                 <TextBlock Text="{Binding CpuTemperatureHint}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,5,0,0"
                                            Visibility="{Binding HasCpuTemperatureHint, Converter={StaticResource BoolVisibility}}" />
-                                <Button Content="Restart with access" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Left" Margin="-9,5,0,0"
-                                        ToolTip="Restart as administrator to read protected sensors" Click="RestartElevated_Click"
+                                <Button Content="{controls:T 'Restart with access'}" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Left" Margin="-9,5,0,0"
+                                        ToolTip="{controls:T 'Restart as administrator to read protected sensors'}" Click="RestartElevated_Click"
                                         Visibility="{Binding NeedsElevation, Converter={StaticResource BoolVisibility}}" />
-                                <Button Content="Get PawnIO" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Left" Margin="-9,5,0,0"
-                                        ToolTip="Open the official PawnIO download in your browser" Click="PawnIoInstaller_Click"
+                                <Button Content="{controls:T 'Get PawnIO'}" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Left" Margin="-9,5,0,0"
+                                        ToolTip="{controls:T 'Open the official PawnIO download in your browser'}" Click="PawnIoInstaller_Click"
                                         Visibility="{Binding NeedsPawnIo, Converter={StaticResource BoolVisibility}}" />
-                                <Button Content="Recheck sensors" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Left" Margin="-9,0,0,0"
+                                <Button Content="{controls:T 'Recheck sensors'}" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Left" Margin="-9,0,0,0"
                                         Click="RecheckSensors_Click"
                                         Visibility="{Binding NeedsPawnIo, Converter={StaticResource BoolVisibility}}" />
                                 <TextBlock Text="{Binding RecheckStatus}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,5,0,0"
@@ -210,15 +210,15 @@
                                 </Style>
                             </Border.Style>
                             <StackPanel>
-                                <TextBlock Text="MEMORY" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,10" />
+                                <TextBlock Text="{controls:T 'MEMORY'}" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,10" />
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                     <TextBlock Text="{Binding MemoryValue}" FontSize="20" FontWeight="SemiBold" />
                                     <TextBlock Text="{Binding MemoryTotal}" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Bottom" Margin="5,0,0,3" />
                                 </StackPanel>
                                 <ProgressBar Value="{Binding Snapshot.MemoryUsedPercent, Mode=OneWay}" Maximum="100" Margin="0,0,0,10" />
-                                <Grid Margin="0,3"><TextBlock Text="Available" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding MemoryAvailable}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
-                                <Grid Margin="0,3"><TextBlock Text="Pressure" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding MemoryPressure}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{Binding MemoryHealth, Converter={StaticResource HealthBrush}}" /></Grid>
-                                <Button Content="Optimize memory" Style="{StaticResource SmallButtonStyle}"
+                                <Grid Margin="0,3"><TextBlock Text="{controls:T 'Available'}" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding MemoryAvailable}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
+                                <Grid Margin="0,3"><TextBlock Text="{controls:T 'Pressure'}" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding MemoryPressure}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{Binding MemoryHealth, Converter={StaticResource HealthBrush}}" /></Grid>
+                                <Button Content="{controls:T 'Optimize memory'}" Style="{StaticResource SmallButtonStyle}"
                                         HorizontalAlignment="Left" Margin="-9,9,0,0"
                                         IsEnabled="{Binding CanOptimizeMemory}" Click="OptimizeMemory_Click" />
                                 <TextBlock Text="{Binding MemoryActionStatus}" Style="{StaticResource MutedTextStyle}"
@@ -244,7 +244,7 @@
                                 </Style>
                             </Border.Style>
                             <StackPanel>
-                                <TextBlock Text="FANS" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
+                                <TextBlock Text="{controls:T 'FANS'}" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
                                 <ItemsControl ItemsSource="{Binding Fans}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
@@ -272,12 +272,12 @@
                                 </Style>
                             </Border.Style>
                             <StackPanel>
-                                <TextBlock Text="STORAGE" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
+                                <TextBlock Text="{controls:T 'STORAGE'}" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
                                 <TextBlock Text="{Binding Snapshot.DiskName}" Style="{StaticResource MutedTextStyle}" TextTrimming="CharacterEllipsis" Margin="0,0,0,5" />
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
                                     <TextBlock Text="{Binding DiskValue}" FontSize="18" FontWeight="SemiBold"
                                                Foreground="{Binding DiskHealth, Converter={StaticResource HealthBrush}}" />
-                                    <TextBlock Text="used" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Bottom" Margin="5,0,0,2" />
+                                    <TextBlock Text="{controls:T 'used'}" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Bottom" Margin="5,0,0,2" />
                                 </StackPanel>
                                 <ProgressBar Value="{Binding Snapshot.DiskUsedPercent, Mode=OneWay}" Maximum="100" Margin="0,0,0,8" />
                                 <TextBlock Text="{Binding DiskSummary}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
@@ -301,7 +301,7 @@
                                 </Style>
                             </Border.Style>
                             <StackPanel>
-                                <TextBlock Text="BATTERY" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
+                                <TextBlock Text="{controls:T 'BATTERY'}" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{Binding BatteryValue}" FontSize="24" FontWeight="SemiBold" />
                                     <TextBlock Text="{Binding BatteryState}" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Bottom" Margin="7,0,0,4" />
@@ -323,11 +323,11 @@
                                 </Style>
                             </Border.Style>
                             <StackPanel>
-                                <TextBlock Text="NETWORK" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
+                                <TextBlock Text="{controls:T 'NETWORK'}" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
                                 <TextBlock Text="{Binding Snapshot.NetworkName}" Style="{StaticResource MutedTextStyle}" TextTrimming="CharacterEllipsis" Margin="0,0,0,5" />
-                                <Grid Margin="0,3" Visibility="{Binding HasNetworkDown, Converter={StaticResource BoolVisibility}}"><TextBlock Text="Down" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding NetworkDown}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
-                                <Grid Margin="0,3" Visibility="{Binding HasNetworkUp, Converter={StaticResource BoolVisibility}}"><TextBlock Text="Up" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding NetworkUp}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
-                                <Grid Margin="0,3" Visibility="{Binding HasNetworkAddress, Converter={StaticResource BoolVisibility}}"><TextBlock Text="Address" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding Snapshot.IpAddress}" HorizontalAlignment="Right" /></Grid>
+                                <Grid Margin="0,3" Visibility="{Binding HasNetworkDown, Converter={StaticResource BoolVisibility}}"><TextBlock Text="{controls:T 'Down'}" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding NetworkDown}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
+                                <Grid Margin="0,3" Visibility="{Binding HasNetworkUp, Converter={StaticResource BoolVisibility}}"><TextBlock Text="{controls:T 'Up'}" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding NetworkUp}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
+                                <Grid Margin="0,3" Visibility="{Binding HasNetworkAddress, Converter={StaticResource BoolVisibility}}"><TextBlock Text="{controls:T 'Address'}" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding Snapshot.IpAddress}" HorizontalAlignment="Right" /></Grid>
                             </StackPanel>
                         </Border>
                     </Grid>
@@ -335,7 +335,7 @@
                     <Border Style="{StaticResource CardStyle}" Margin="0,0,0,13"
                             Visibility="{Binding HasProcesses, Converter={StaticResource BoolVisibility}}">
                         <StackPanel>
-                            <TextBlock Text="TOP PROCESSES" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
+                            <TextBlock Text="{controls:T 'TOP PROCESSES'}" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
                             <ItemsControl ItemsSource="{Binding Processes}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -354,7 +354,7 @@
                     <Border Style="{StaticResource CardStyle}" Margin="0,0,0,13"
                             Visibility="{Binding ShowSensors, Converter={StaticResource BoolVisibility}}">
                         <StackPanel>
-                            <TextBlock Text="ALL SENSORS" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
+                            <TextBlock Text="{controls:T 'ALL SENSORS'}" Style="{StaticResource SectionLabelStyle}" Margin="0,0,0,8" />
                             <ItemsControl ItemsSource="{Binding Sensors}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -389,14 +389,14 @@
             <Border Grid.Row="2" BorderBrush="{DynamicResource StrokeBrush}" BorderThickness="0,1,0,0" Padding="21,9">
                 <Grid>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="EVERY" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <RadioButton x:Name="Refresh1" Content="1s" GroupName="Refresh" Tag="1" Style="{StaticResource RefreshRadioStyle}" Click="Refresh_Click" />
-                        <RadioButton x:Name="Refresh2" Content="2s" GroupName="Refresh" Tag="2" Style="{StaticResource RefreshRadioStyle}" Click="Refresh_Click" />
-                        <RadioButton x:Name="Refresh3" Content="3s" GroupName="Refresh" Tag="3" Style="{StaticResource RefreshRadioStyle}" Click="Refresh_Click" />
-                        <RadioButton x:Name="Refresh5" Content="5s" GroupName="Refresh" Tag="5" Style="{StaticResource RefreshRadioStyle}" Click="Refresh_Click" />
+                        <TextBlock Text="{controls:T 'EVERY'}" Style="{StaticResource SectionLabelStyle}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <RadioButton x:Name="Refresh1" Content="{controls:T '1s'}" GroupName="Refresh" Tag="1" Style="{StaticResource RefreshRadioStyle}" Click="Refresh_Click" />
+                        <RadioButton x:Name="Refresh2" Content="{controls:T '2s'}" GroupName="Refresh" Tag="2" Style="{StaticResource RefreshRadioStyle}" Click="Refresh_Click" />
+                        <RadioButton x:Name="Refresh3" Content="{controls:T '3s'}" GroupName="Refresh" Tag="3" Style="{StaticResource RefreshRadioStyle}" Click="Refresh_Click" />
+                        <RadioButton x:Name="Refresh5" Content="{controls:T '5s'}" GroupName="Refresh" Tag="5" Style="{StaticResource RefreshRadioStyle}" Click="Refresh_Click" />
                     </StackPanel>
                     <Button x:Name="SettingsButton" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Right"
-                            ToolTip="Settings" AutomationProperties.Name="Settings" Click="SettingsButton_Click">
+                            ToolTip="{controls:T 'Settings'}" AutomationProperties.Name="{controls:T 'Settings'}" Click="SettingsButton_Click">
                         <TextBlock Text="&#xE713;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16"
                                    Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                     </Button>

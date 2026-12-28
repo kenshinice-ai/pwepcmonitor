@@ -41,6 +41,7 @@ var pair = new[] { Reading("GPU Core", 55), Reading("GPU Core", 75, "adapter/1")
 Check(Resolve(pair) == 75 && Resolve(pair.Reverse().ToArray()) == 75, "Same-name adapters retain independent cores");
 ReadingChecks.Run(Check);
 DailyUseChecks.Run(Check);
+LanguageChecks.Run(Check);
 
 var empty = new SystemSnapshot();
 Check(empty.CpuUsage is null && empty.Timestamp is null, "Failed snapshot is not fresh zero");

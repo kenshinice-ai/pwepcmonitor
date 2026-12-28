@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Threading;
 using Pwe.PcMonitor.Models;
 using Pwe.PcMonitor.Services;
+using static Pwe.PcMonitor.Services.Localizer;
 
 namespace Pwe.PcMonitor.ViewModels;
 
@@ -36,6 +37,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     {
         _settingsService = settingsService;
         _settings = settingsService.Load();
+        Current.Apply(_settings.Language);
         ThemeManager.Apply(_settings.Theme);
         ThemeManager.AppearanceChanged += AppearanceChanged;
         _sampler = new SystemSampler(enableEnhancedSensors);
@@ -69,16 +71,17 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     /// <summary>Set while a driver keeps the sampler waiting. Empty when the readings are fresh.</summary>
     public string StaleNotice { get; private set; } = string.Empty;
     // For screen readers, which cannot see a line or a row of bars.
-    public string CpuHistoryDescription => DescribeHistory("CPU load", _cpuHistory, "%");
-    public string GpuHistoryDescription => DescribeHistory("GPU load", _gpuHistory, "%");
-    public string PowerHistoryDescription => DescribeHistory("Power", _powerHistory, " W");
+    public string CpuHistoryDescription => DescribeHistory(T("CPU load"), _cpuHistory, "%");
+    public string GpuHistoryDescription => DescribeHistory(T("GPU load"), _gpuHistory, "%");
+    public string PowerHistoryDescription => DescribeHistory(T("Power"), _powerHistory, " W");
     public string CoresDescription => Cores.Count == 0 ? string.Empty
-        : $"{Cores.Count} threads, the busiest at {Cores.Max(core => core.LoadPercent):0}%";
+        : T("{0} threads, the busiest at {1:0}%", Cores.Count, Cores.Max(core => core.LoadPercent));
 
     private static string DescribeHistory(string name, IEnumerable<double> values, string unit)
     {
         var known = values.Where(double.IsFinite).ToArray();
-        return known.Length == 0 ? $"{name}, no readings yet" : $"{name}, now {known[^1]:0}{unit}, between {known.Min():0} and {known.Max():0}{unit} lately";
+        return known.Length == 0 ? T("{0}, no readings yet", name)
+            : T("{0}, now {1:0}{4}, between {2:0} and {3:0}{4} lately", name, known[^1], known.Min(), known.Max(), unit);
     }
 
     public string MachineSummary => StaleNotice.Length > 0 ? StaleNotice : string.Join(" · ",
@@ -86,9 +89,9 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         {
             Snapshot.MachineName,
             Snapshot.MemoryTotal > 0 ? FormatBytes(Snapshot.MemoryTotal, oneDecimal: false) : null,
-            Snapshot.Timestamp is not null ? $"up {FormatUptime(Snapshot.Uptime)}" : null
+            Snapshot.Timestamp is not null ? T("up {0}", FormatUptime(Snapshot.Uptime)) : null
         }.Where(item => !string.IsNullOrWhiteSpace(item)));
-    public string SensorStatus => Snapshot.SensorStatus;
+    public string SensorStatus => Status(Snapshot.SensorStatus);
     public string CpuValue => Snapshot.CpuUsage is double value ? $"{value:0}%" : string.Empty;
     public string CpuSub => JoinAvailable(FormatGhz(Snapshot.CpuClockMhz), FormatTemperature(Snapshot.CpuTemperatureMax ?? Snapshot.CpuTemperature));
     public string GpuValue => Snapshot.GpuUsage is double value ? $"{value:0}%" : "—";
@@ -105,17 +108,17 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     public bool HasHeadlineData => HasCpuData || HasGpuOrPowerData;
     public bool HasCores => Cores.Count > 0;
     public int CoreColumns => Cores.Count > 16 ? (Cores.Count + 1) / 2 : Math.Max(8, Cores.Count);
-    public string SampleNotice => Snapshot.SensorStatus == new SystemSnapshot().SensorStatus ? "Reading sensors…" : Snapshot.SensorStatus;
+    public string SampleNotice => Snapshot.SensorStatus == new SystemSnapshot().SensorStatus ? T("Reading sensors…") : SensorStatus;
     private bool CpuTemperatureMissing => HasCurrentSample && !HasCpuAverageTemperature && !HasCpuMaxTemperature;
     public bool NeedsElevation => CpuTemperatureMissing && Snapshot.TemperatureStatus.Contains("administrator access", StringComparison.OrdinalIgnoreCase);
     public bool NeedsPawnIo => CpuTemperatureMissing && Snapshot.TemperatureStatus.Contains("PawnIO", StringComparison.OrdinalIgnoreCase);
-    public string CpuTemperatureHint => NeedsElevation ? "CPU temperature: one step left. Restart with access. Windows asks each time, so do this again after you sign in."
-        : NeedsPawnIo ? "CPU temperature takes two steps. First install PawnIO, a free Windows driver from another maker. Then restart with access, once after each sign-in."
+    public string CpuTemperatureHint => NeedsElevation ? T("CPU temperature: one step left. Restart with access. Windows asks each time, so do this again after you sign in.")
+        : NeedsPawnIo ? T("CPU temperature takes two steps. First install PawnIO, a free Windows driver from another maker. Then restart with access, once after each sign-in.")
         : string.Empty;
     public bool HasCpuTemperatureHint => NeedsElevation || NeedsPawnIo;
     public bool HasThermalCard => HasThermalReadings || HasCpuTemperatureHint || HasRecheckStatus;
     public string CompactSecondaryLabel => HasGpuData ? "GPU" : HasBattery ? "BAT" : HasPowerData ? "POWER" : string.Empty;
-    public string CompactSecondaryDescription => $"{CompactSecondaryLabel} · {CompactSecondaryValue} · {GpuSubIfSelected}";
+    public string CompactSecondaryDescription => $"{(CompactSecondaryLabel.Length > 0 ? T(CompactSecondaryLabel) : string.Empty)} · {CompactSecondaryValue} · {GpuSubIfSelected}";
     private string GpuSubIfSelected => HasGpuData ? GpuSub : CompactSecondarySub;
     public string CompactSecondaryValue => HasGpuData
         ? HasGpuUsage ? GpuValue
@@ -141,29 +144,30 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     public string MotherboardTemperature => FormatTemperatureDetailed(Snapshot.MotherboardTemperature);
     public string TemperatureStatus => Snapshot.TemperatureStatus;
     public string MemoryValue => $"{FormatBytes(Snapshot.MemoryUsed)}";
-    public string MemoryTotal => $"of {FormatBytes(Snapshot.MemoryTotal)}";
+    public string MemoryTotal => T("of {0}", FormatBytes(Snapshot.MemoryTotal));
     public string MemoryAvailable => FormatBytes(Snapshot.MemoryAvailable);
-    public string MemoryPressure => Snapshot.MemoryHealth switch { HealthState.Hot => "Critical", HealthState.Warm => "Elevated", _ => "Normal" };
+    public string MemoryFree => T("{0} free", MemoryAvailable);
+    public string MemoryPressure => Snapshot.MemoryHealth switch { HealthState.Hot => T("Critical"), HealthState.Warm => T("Elevated"), _ => T("Normal") };
     public string DiskValue => $"{Snapshot.DiskUsedPercent:0}%";
-    public string DiskFree => $"{FormatBytes((ulong)Math.Max(0, Snapshot.DiskFree), oneDecimal: false)} free";
-    public string DiskSummary => $"{DiskFree} of {FormatBytes((ulong)Math.Max(0, Snapshot.DiskTotal), oneDecimal: false)}";
+    public string DiskFree => T("{0} free", FormatBytes((ulong)Math.Max(0, Snapshot.DiskFree), oneDecimal: false));
+    public string DiskSummary => T("{0} of {1}", DiskFree, FormatBytes((ulong)Math.Max(0, Snapshot.DiskTotal), oneDecimal: false));
     public string NetworkDown => FormatRate(Snapshot.NetworkDownBytesPerSecond);
     public string NetworkUp => FormatRate(Snapshot.NetworkUpBytesPerSecond);
     public string BatteryValue => $"{Snapshot.BatteryPercent}%";
-    public string BatteryState => Snapshot.BatteryCharging ? "charging" : Snapshot.BatteryOnAc ? "on power" : "on battery";
+    public string BatteryState => Snapshot.BatteryCharging ? T("charging") : Snapshot.BatteryOnAc ? T("on power") : T("on battery");
     private FanReading? FastestFan => Fans.OrderByDescending(fan => fan.Rpm ?? -1).ThenByDescending(fan => fan.Percent).FirstOrDefault();
     public string FanValue => FastestFan?.DisplayValue ?? "—";
     public string FanSub => Fans.Count switch
     {
-        0 => "no readable channel",
+        0 => T("no readable channel"),
         1 => FastestFan!.Name,
-        _ => $"fastest of {Fans.Count}"
+        _ => T("fastest of {0}", Fans.Count)
     };
     public string OverallLabel => Snapshot.OverallHealth switch
     {
-        HealthState.Hot => $"HOT · {Snapshot.OverallCause}",
-        HealthState.Warm => $"WARM · {Snapshot.OverallCause}",
-        _ => "CALM"
+        HealthState.Hot => T("HOT · {0}", Snapshot.OverallCause),
+        HealthState.Warm => T("WARM · {0}", Snapshot.OverallCause),
+        _ => T("CALM")
     };
     public HealthState OverallHealth => Snapshot.OverallHealth;
     public bool HasCurrentSample => Snapshot.Timestamp is not null;
@@ -207,6 +211,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     public bool ShowFloatingWidget => _settings.ShowFloatingWidget;
     public double RefreshSeconds => _settings.RefreshSeconds;
     public ThemePreference Theme => _settings.Theme;
+    public LanguagePreference Language => _settings.Language;
 
     public void Start()
     {
@@ -222,7 +227,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     internal void CheckAge(DateTimeOffset now)
     {
         var notice = Snapshot.Timestamp is { } taken && SampleAge.IsStale(taken, now, RefreshSeconds)
-            ? $"Readings are {SampleAge.Text(taken, now)} old · waiting for the sensors"
+            ? T("Readings are {0} old · waiting for the sensors", SampleAge.Text(taken, now))
             : string.Empty;
         if (notice == StaleNotice) return;
         StaleNotice = notice;
@@ -246,6 +251,14 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         ThemeManager.Apply(theme);
         OnPropertyChanged(nameof(Settings));
         OnPropertyChanged(nameof(Theme));
+        OnPropertyChanged(string.Empty);
+    }
+
+    public void SetLanguage(LanguagePreference language)
+    {
+        _settings = _settings with { Language = language };
+        _settingsService.Save(_settings);
+        Current.Apply(language);
         OnPropertyChanged(string.Empty);
     }
 
@@ -280,7 +293,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     public void RecheckSensors()
     {
         _pendingRecheck = _sampler.RequestHardwareRecheck();
-        SetRecheckStatus(_pendingRecheck is null ? "Safe mode is on, so the sensors stay closed." : "Checking the sensors…");
+        SetRecheckStatus(_pendingRecheck is null ? T("Safe mode is on, so the sensors stay closed.") : T("Checking the sensors…"));
     }
 
     /// <summary>Once the dashboard has been read and closed, the answer has done its job.</summary>
@@ -301,10 +314,10 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     {
         if (_pendingRecheck is not int pending || snapshot.HardwareGeneration < pending) return;
         _pendingRecheck = null;
-        SetRecheckStatus(!CpuTemperatureMissing ? "Checked: the CPU temperature is there."
-            : NeedsPawnIo ? "Checked: PawnIO is not installed yet."
-            : NeedsElevation ? "Checked: PawnIO is there. One step left: restart with access."
-            : "Checked: this PC does not report a CPU temperature.");
+        SetRecheckStatus(!CpuTemperatureMissing ? T("Checked: the CPU temperature is there.")
+            : NeedsPawnIo ? T("Checked: PawnIO is not installed yet.")
+            : NeedsElevation ? T("Checked: PawnIO is there. One step left: restart with access.")
+            : T("Checked: this PC does not report a CPU temperature."));
     }
 
     public Task OptimizeMemoryAsync()
@@ -318,7 +331,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         if (!CanOptimizeMemory || _memoryActionInProgress) return;
 
         _memoryActionInProgress = true;
-        MemoryActionStatus = "Measuring eligible session processes…";
+        MemoryActionStatus = T("Measuring eligible session processes…");
         OnPropertyChanged(nameof(IsMemoryActionInProgress));
         OnPropertyChanged(nameof(CanOptimizeMemory));
         OnPropertyChanged(nameof(MemoryActionStatus));
@@ -328,13 +341,13 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         {
             var result = await Task.Run(MemoryOptimizer.TrimCurrentUserSession);
             MemoryActionStatus = result.TrimmedProcesses > 0
-                ? $"Trimmed {result.TrimmedProcesses} process{(result.TrimmedProcesses == 1 ? "" : "es")} · estimated {FormatBytes((ulong)Math.Max(0, result.EstimatedBytesReleased))} working-set reduction · {result.SkippedProcesses} skipped"
-                : "No eligible session-process working sets could be trimmed";
+                ? DescribeTrim(result)
+                : T("No eligible session-process working sets could be trimmed");
         }
         catch (Exception exception)
         {
             AppDiagnostics.Write("Memory optimization failed", exception);
-            MemoryActionStatus = "Memory optimization was unavailable";
+            MemoryActionStatus = T("Memory optimization was unavailable");
         }
         finally
         {
@@ -344,6 +357,14 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
             OnPropertyChanged(nameof(MemoryActionStatus));
             OnPropertyChanged(nameof(HasMemoryActionStatus));
         }
+    }
+
+    private static string DescribeTrim(MemoryTrimResult result)
+    {
+        var released = FormatBytes((ulong)Math.Max(0, result.EstimatedBytesReleased));
+        return result.TrimmedProcesses == 1
+            ? T("Trimmed {0} process · estimated {1} working-set reduction · {2} skipped", 1, released, result.SkippedProcesses)
+            : T("Trimmed {0} processes · estimated {1} working-set reduction · {2} skipped", result.TrimmedProcesses, released, result.SkippedProcesses);
     }
 
     private async Task SamplingLoopAsync(CancellationToken cancellationToken)
@@ -429,7 +450,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
             nameof(HasCurrentSample), nameof(HasCpuData), nameof(HasCpuUsage), nameof(HasNetworkDown), nameof(HasNetworkUp), nameof(CompactSecondaryDescription),
             nameof(MachineSummary), nameof(SensorStatus), nameof(CpuValue), nameof(CpuSub), nameof(GpuValue), nameof(GpuSub),
             nameof(CombinedPower), nameof(PowerValue), nameof(PowerSub), nameof(CompactSecondaryLabel), nameof(CompactSecondaryValue), nameof(CompactSecondarySub), nameof(CompactSecondaryHealth), nameof(HasCompactSecondary), nameof(HasCompactGpu), nameof(HasCompactBattery), nameof(HasCompactPower), nameof(CpuAverageTemperature), nameof(CpuMaxTemperature),
-            nameof(GpuTemperature), nameof(MemoryValue), nameof(MemoryTotal), nameof(MemoryAvailable),
+            nameof(GpuTemperature), nameof(MemoryValue), nameof(MemoryTotal), nameof(MemoryAvailable), nameof(MemoryFree),
             nameof(MemoryPressure), nameof(DiskValue), nameof(DiskFree), nameof(DiskSummary), nameof(NetworkDown),
             nameof(NetworkUp), nameof(BatteryValue), nameof(BatteryState), nameof(OverallLabel), nameof(OverallHealth), nameof(CpuHealth),
             nameof(GpuHealth), nameof(PowerHealth), nameof(MemoryHealth), nameof(DiskHealth), nameof(HasBattery),
@@ -446,32 +467,34 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     private IReadOnlyList<string> BuildSensorDiagnostics()
     {
         var diagnostics = new List<string>();
-        AddDiagnostic(diagnostics, Snapshot.SensorStatus, "Basic Windows metrics");
-        if (!HasCpuUsage) diagnostics.Add("CPU usage: unavailable or initializing");
-        if (Snapshot.Timestamp is null) diagnostics.Add("No successful current sample");
-        if (HasNetworkData && (!HasNetworkDown || !HasNetworkUp)) diagnostics.Add("Network rate: initializing adapter baseline");
+        AddDiagnostic(diagnostics, Status(Snapshot.SensorStatus), Status("Basic Windows metrics"));
+        if (!HasCpuUsage) diagnostics.Add(T("CPU usage: unavailable or initializing"));
+        if (Snapshot.Timestamp is null) diagnostics.Add(T("No successful current sample"));
+        if (HasNetworkData && (!HasNetworkDown || !HasNetworkUp)) diagnostics.Add(T("Network rate: initializing adapter baseline"));
 
         if (!HasCpuAverageTemperature && !HasCpuMaxTemperature)
-            diagnostics.Add("CPU temperature: no readable channel");
+            diagnostics.Add(T("CPU temperature: no readable channel"));
         if (!HasGpuTemperature && (HasGpuData || !Snapshot.GpuName.Equals("GPU", StringComparison.OrdinalIgnoreCase)))
-            diagnostics.Add($"GPU temperature: no readable channel ({Snapshot.GpuTemperatureSource})");
+            diagnostics.Add(T("GPU temperature: no readable channel ({0})", Status(Snapshot.GpuTemperatureSource)));
         if (!HasMotherboardTemperature)
-            diagnostics.Add("Motherboard temperature: no readable channel");
+            diagnostics.Add(T("Motherboard temperature: no readable channel"));
         if (!HasFans)
-            diagnostics.Add(Snapshot.IdleFanHeaders > 0 ? "Fans: none has turned since the app started" : "Fan RPM: no readable channel");
+            diagnostics.Add(Snapshot.IdleFanHeaders > 0 ? T("Fans: none has turned since the app started") : T("Fan RPM: no readable channel"));
         else if (Snapshot.IdleFanHeaders > 0)
-            diagnostics.Add($"Fans: {Snapshot.IdleFanHeaders} board connector{(Snapshot.IdleFanHeaders == 1 ? " has" : "s have")} not turned since the start; see All Sensors");
+            diagnostics.Add(Snapshot.IdleFanHeaders == 1
+                ? T("Fans: {0} board connector has not turned since the start; see All Sensors", 1)
+                : T("Fans: {0} board connectors have not turned since the start; see All Sensors", Snapshot.IdleFanHeaders));
         if (HasDiskData)
             diagnostics.Add(Snapshot.Sensors.Any(sensor => sensor.DeviceType == "Storage" && sensor.Type is "Temperature" or "Throughput")
-                ? "Drives: temperature and speed are in All Sensors; the app cannot tell which drive holds the system volume"
-                : "Drives: no readable temperature or speed channel");
+                ? T("Drives: temperature and speed are in All Sensors; the app cannot tell which drive holds the system volume")
+                : T("Drives: no readable temperature or speed channel"));
         if (!HasMemoryData)
-            diagnostics.Add("Memory: unavailable");
+            diagnostics.Add(T("Memory: unavailable"));
         if (!HasNetworkData)
-            diagnostics.Add("Network adapter: unavailable");
+            diagnostics.Add(T("Network adapter: unavailable"));
         if (!HasBattery)
-            diagnostics.Add(Snapshot.BatteryUnknown ? "Battery: Windows cannot tell how full it is" : "Battery: no battery detected");
-        AddDiagnostic(diagnostics, Snapshot.TemperatureStatus, "");
+            diagnostics.Add(Snapshot.BatteryUnknown ? T("Battery: Windows cannot tell how full it is") : T("Battery: no battery detected"));
+        AddDiagnostic(diagnostics, Status(Snapshot.TemperatureStatus), "");
 
         return diagnostics
             .Where(item => !string.IsNullOrWhiteSpace(item))
@@ -480,7 +503,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     }
 
     public string BuildDiagnosticsReport() => DiagnosticsReport.Build(
-        Snapshot, SensorDiagnostics, ProjectLinks.Version,
+        Snapshot, InEnglish(BuildSensorDiagnostics), ProjectLinks.Version,
         System.Runtime.InteropServices.RuntimeInformation.OSDescription,
         SensorAccessService.IsElevated, SensorAccessService.IsPawnIoInstalled, $"{_sampler.OwnCost} · every {RefreshSeconds:0} s", Environment.MachineName, Environment.UserName);
 
@@ -532,8 +555,8 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     private static string FormatGhz(double? value) => value is > 0 ? $"{value / 1000:0.00} GHz" : "—";
     private static string FormatWatts(double value) => value >= 10 ? $"{value:0} W" : $"{value:0.0} W";
     private static string FormatUptime(TimeSpan uptime) => uptime.TotalDays >= 1
-        ? $"{(int)uptime.TotalDays}d {uptime.Hours}h"
-        : uptime.TotalHours >= 1 ? $"{(int)uptime.TotalHours}h {uptime.Minutes}m" : $"{uptime.Minutes}m";
+        ? T("{0}d {1}h", (int)uptime.TotalDays, uptime.Hours)
+        : uptime.TotalHours >= 1 ? T("{0}h {1}m", (int)uptime.TotalHours, uptime.Minutes) : T("{0}m", uptime.Minutes);
 
     private void OnPropertyChanged([CallerMemberName] string? name = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));

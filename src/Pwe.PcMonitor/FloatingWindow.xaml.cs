@@ -10,6 +10,7 @@ using Forms = System.Windows.Forms;
 using Pwe.PcMonitor.ViewModels;
 using Pwe.PcMonitor.Controls;
 using Pwe.PcMonitor.Services;
+using System.Windows.Data;
 
 namespace Pwe.PcMonitor;
 
@@ -34,6 +35,7 @@ public partial class FloatingWindow : Window
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = viewModel;
+        SetBinding(LanguageProperty, new Binding(nameof(Localizer.Tag)) { Source = Localizer.Current, ConverterCulture = System.Globalization.CultureInfo.InvariantCulture });
         _detailFade = new ReversibleFade(DetailSurface);
 
         DetailPopup.PlacementTarget = CompactSurface;

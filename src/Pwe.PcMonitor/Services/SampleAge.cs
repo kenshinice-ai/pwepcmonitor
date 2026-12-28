@@ -10,6 +10,6 @@ internal static class SampleAge
     public static string Text(DateTimeOffset taken, DateTimeOffset now)
     {
         var age = now - taken;
-        return age.TotalMinutes >= 2 ? $"{(int)age.TotalMinutes} min" : $"{(int)age.TotalSeconds} s";
+        return age.TotalMinutes >= 2 ? Localizer.T("{0} min", (int)age.TotalMinutes) : Localizer.T("{0} s", (int)age.TotalSeconds);
     }
 }

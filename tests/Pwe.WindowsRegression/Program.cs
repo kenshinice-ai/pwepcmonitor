@@ -129,6 +129,21 @@ internal static class Program
         dashboard.ShowNearTray();
         var screen = System.Windows.Forms.Screen.PrimaryScreen!.WorkingArea;
         Check(screen.Contains(Bounds(dashboard)), $"The whole dashboard is on the screen ({Bounds(dashboard)} in {screen})");
+        apply.Invoke(vm, [DemoSnapshot()]);
+        foreach (var language in new[] { LanguagePreference.English, LanguagePreference.Chinese })
+        {
+            vm.SetLanguage(language);
+            Pump(app, TimeSpan.FromMilliseconds(150));
+            var texts = Texts(dashboard).ToArray();
+            Check(texts.Any(text => text.Text == (language == LanguagePreference.Chinese ? "整理内存" : "Optimize memory")), $"The open dashboard changes to {language}");
+            var cut = texts.Where(IsCut).Select(text => text.Text).ToArray();
+            dashboard.UpdateLayout();
+            Check(cut.Length == 0, $"No text is cut off in {language}: {string.Join(" | ", cut)}");
+            Save((FrameworkElement)dashboard.Content, $"artifacts/widget-dashboard-{language}.png");
+        }
+        Check(vm.OverallLabel == "偏高 · CPU 82°" && vm.MachineSummary.EndsWith("已开机 3 天 4 小时"), $"Values stand in the Chinese sentence ({vm.OverallLabel}, {vm.MachineSummary})");
+        Check(vm.BuildDiagnosticsReport().Contains("Battery: no battery detected"), "The copied diagnostics stay in English");
+        vm.SetLanguage(LanguagePreference.English);
         dashboard.AllowClose();
         dashboard.Close();
 
@@ -236,6 +251,52 @@ internal static class Program
         return (strongest, ink);
     }
 
+    private static SystemSnapshot DemoSnapshot() => new()
+    {
+        Timestamp = DateTimeOffset.Now, MachineName = "PWE-DEMO", ProcessorName = "AMD Ryzen 9 5900HX with Radeon Graphics", Uptime = new TimeSpan(3, 4, 5, 0),
+        CpuUsage = 37, CpuClockMhz = 4120, CpuTemperature = 78, CpuTemperatureMax = 82, CpuPowerWatts = 54,
+        GpuUsage = 24, GpuClockMhz = 1605, GpuTemperature = 61, GpuPowerWatts = 88, MotherboardTemperature = 41,
+        MemoryTotal = 32UL << 30, MemoryAvailable = 17UL << 30, DiskName = "C: · Windows", DiskTotal = 1000L << 30, DiskFree = 412L << 30,
+        NetworkName = "Wi-Fi", IpAddress = "192.168.1.20", NetworkDownBytesPerSecond = 12_500_000, NetworkUpBytesPerSecond = 830_000,
+        Cores = Enumerable.Range(1, 16).Select(i => new CoreReading($"CPU Core #{i}", 10 + i * 5 % 80, 4100)).ToArray(),
+        Fans = [new FanReading("CPU Fan", 1240), new FanReading("GPU Fan", 1650)],
+        Processes = [new ProcessReading("chrome", 6.4, 900L << 20), new ProcessReading("Lightroom", 4.1, 2100L << 20)]
+    };
+
+    private static IEnumerable<TextBlock> Texts(DependencyObject node)
+    {
+        if (node is TextBlock { IsVisible: true, Text.Length: > 0 } text) yield return text;
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
+            foreach (var found in Texts(VisualTreeHelper.GetChild(node, i))) yield return found;
+    }
+
+    private static bool IsCut(TextBlock text)
+    {
+        if (text.TextWrapping != TextWrapping.NoWrap) return false;
+        // The same element without a limit, because a copy would lose the inherited text settings.
+        var shown = text.ActualWidth;
+        text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        var needed = text.DesiredSize.Width - text.Margin.Left - text.Margin.Right;
+        text.InvalidateMeasure();
+        if (needed > shown + 1) return true;
+        // Inside a row of its own width a text is never too wide, but the row may run out of its card.
+        for (DependencyObject? node = text; node is not null; node = VisualTreeHelper.GetParent(node))
+            if (node is Border { Padding.Right: >= 14, CornerRadius.TopLeft: 10 } card)
+                return text.TranslatePoint(new Point(shown, 0), card).X > card.ActualWidth - card.Padding.Right + 1;
+        return false;
+    }
+
+    private static void Save(FrameworkElement element, string path)
+    {
+        Directory.CreateDirectory("artifacts");
+        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(element.ActualWidth), (int)Math.Ceiling(element.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(element);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var output = File.Create(path);
+        encoder.Save(output);
+    }
+
     private static void Pump(Application app, TimeSpan duration)
     {
         var frame = new DispatcherFrame();
@@ -266,12 +327,9 @@ internal static class Program
         host.UpdateLayout();
         Console.WriteLine($"RENDER {path}: host={host.ActualWidth}, element={element.ActualWidth}, desired={element.DesiredSize.Width}");
         LogLayout(element);
-        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(element.ActualWidth), (int)Math.Ceiling(element.ActualHeight), 96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(element);
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using var output = File.Create(path);
-        encoder.Save(output);
+        foreach (var cut in Texts(element).Where(IsCut).ToArray()) Console.WriteLine($"CUT {path}: {cut.Text}");
+        host.UpdateLayout();
+        Save(element, path);
         return element.ActualWidth;
         }
         finally

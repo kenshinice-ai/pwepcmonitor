@@ -1,6 +1,7 @@
 <Window x:Class="Pwe.PcMonitor.FloatingWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Pwe.PcMonitor.Controls"
         Title="PWE PC MONITOR"
         Height="58" MinWidth="68" MinHeight="58" MaxHeight="58"
         SizeToContent="Width" WindowStyle="None" ResizeMode="NoResize"
@@ -63,11 +64,11 @@
                     </StackPanel>
                 </Grid>
 
-                <Grid Width="52" Margin="0,0,2,0" ToolTip="Memory"
+                <Grid Width="52" Margin="0,0,2,0" ToolTip="{controls:T 'Memory'}"
                       Visibility="{Binding HasMemoryData, Converter={StaticResource BoolVisibility}}">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Path Data="{StaticResource MemoryIconGeometry}" Style="{StaticResource CompactIconStyle}"
-                              AutomationProperties.Name="Memory" />
+                              AutomationProperties.Name="{controls:T 'Memory'}" />
                         <TextBlock Text="{Binding Snapshot.MemoryUsedPercent, StringFormat={}{0:0}%}"
                                    Margin="3,0,0,0" FontSize="13" FontWeight="SemiBold"
                                    Foreground="{Binding MemoryHealth, Converter={StaticResource HealthBrush}}" />
@@ -85,10 +86,10 @@
                           AutomationProperties.Name="GPU" />
                     <Path Data="{StaticResource BatteryIconGeometry}" Style="{StaticResource CompactIconStyle}"
                           Margin="0,0,3,0" Visibility="{Binding HasCompactBattery, Converter={StaticResource BoolVisibility}}"
-                          AutomationProperties.Name="Battery" />
+                          AutomationProperties.Name="{controls:T 'Battery'}" />
                     <Path Data="{StaticResource PowerIconGeometry}" Style="{StaticResource CompactIconStyle}"
                           Margin="0,0,3,0" Visibility="{Binding HasCompactPower, Converter={StaticResource BoolVisibility}}"
-                          AutomationProperties.Name="Power" />
+                          AutomationProperties.Name="{controls:T 'Power'}" />
                     <TextBlock Grid.Column="1" Text="{Binding CompactSecondaryValue}" FontSize="13" FontWeight="SemiBold"
                                Foreground="{Binding CompactSecondaryHealth, Converter={StaticResource HealthBrush}}"
                                TextTrimming="CharacterEllipsis" />
@@ -100,8 +101,8 @@
                     Foreground="{DynamicResource AccentBrush}"
                     IsEnabled="{Binding CanOptimizeMemory}" Click="OptimizeMemory_Click"
                     Visibility="{Binding HasMemoryData, Converter={StaticResource BoolVisibility}}"
-                    ToolTip="Optimize memory · Ctrl+Shift+M"
-                    AutomationProperties.Name="Optimize memory">
+                    ToolTip="{controls:T 'Optimize memory · Ctrl+Shift+M'}"
+                    AutomationProperties.Name="{controls:T 'Optimize memory'}">
                 <Path Data="{StaticResource SparkleIconGeometry}" Width="14" Height="14"
                       Stretch="Uniform" Fill="{DynamicResource AccentBrush}" />
             </Button>
@@ -136,7 +137,7 @@
                     </StackPanel>
                     <Button Grid.Column="1" Content="×" Style="{StaticResource SmallButtonStyle}"
                             Width="32" Height="32" Padding="0" FontSize="16" Click="CloseWidget_Click"
-                            ToolTip="Close floating widget" AutomationProperties.Name="Close floating widget" />
+                            ToolTip="{controls:T 'Close floating widget'}" AutomationProperties.Name="{controls:T 'Close floating widget'}" />
                 </Grid>
 
                 <WrapPanel Grid.Row="1" ItemWidth="156" Margin="0,0,-4,0">
@@ -201,13 +202,13 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource MemoryIconGeometry}" Style="{StaticResource DetailIconStyle}"
-                                      AutomationProperties.Name="Memory" />
-                                <TextBlock Text="MEMORY" Style="{StaticResource WidgetLabelStyle}" />
+                                      AutomationProperties.Name="{controls:T 'Memory'}" />
+                                <TextBlock Text="{controls:T 'MEMORY'}" Style="{StaticResource WidgetLabelStyle}" />
                             </StackPanel>
                             <TextBlock Grid.Column="1" Text="{Binding Snapshot.MemoryUsedPercent, StringFormat={}{0:0}%}"
                                        FontSize="17" FontWeight="SemiBold"
                                        Foreground="{Binding MemoryHealth, Converter={StaticResource HealthBrush}}" />
-                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding MemoryAvailable, StringFormat={}{0} free}"
+                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding MemoryFree}"
                                        Style="{StaticResource WidgetSubStyle}" />
                         </Grid>
                     </Border>
@@ -225,8 +226,8 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource StorageIconGeometry}" Style="{StaticResource DetailIconStyle}"
-                                      AutomationProperties.Name="Storage" />
-                                <TextBlock Text="DISK" Style="{StaticResource WidgetLabelStyle}" />
+                                      AutomationProperties.Name="{controls:T 'Storage'}" />
+                                <TextBlock Text="{controls:T 'DISK'}" Style="{StaticResource WidgetLabelStyle}" />
                             </StackPanel>
                             <TextBlock Grid.Column="1" Text="{Binding DiskValue}" FontSize="17" FontWeight="SemiBold"
                                        Foreground="{Binding DiskHealth, Converter={StaticResource HealthBrush}}" />
@@ -248,8 +249,8 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource PowerIconGeometry}" Style="{StaticResource DetailIconStyle}"
-                                      AutomationProperties.Name="Power" />
-                                <TextBlock Text="POWER" Style="{StaticResource WidgetLabelStyle}" />
+                                      AutomationProperties.Name="{controls:T 'Power'}" />
+                                <TextBlock Text="{controls:T 'POWER'}" Style="{StaticResource WidgetLabelStyle}" />
                             </StackPanel>
                             <TextBlock Grid.Column="1" Text="{Binding PowerValue}" FontSize="17" FontWeight="SemiBold"
                                        Foreground="{Binding PowerHealth, Converter={StaticResource HealthBrush}}" />
@@ -272,8 +273,8 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource FanIconGeometry}" Style="{StaticResource DetailIconStyle}"
-                                      AutomationProperties.Name="Fan" />
-                                <TextBlock Text="FAN" Style="{StaticResource WidgetLabelStyle}" />
+                                      AutomationProperties.Name="{controls:T 'Fan'}" />
+                                <TextBlock Text="{controls:T 'FAN'}" Style="{StaticResource WidgetLabelStyle}" />
                             </StackPanel>
                             <TextBlock Grid.Column="1" Text="{Binding FanValue}" FontSize="16" FontWeight="SemiBold"
                                        TextTrimming="CharacterEllipsis" />
@@ -295,8 +296,8 @@
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource BatteryIconGeometry}" Style="{StaticResource DetailIconStyle}"
-                                      AutomationProperties.Name="Battery" />
-                                <TextBlock Text="BATTERY" Style="{StaticResource WidgetLabelStyle}" />
+                                      AutomationProperties.Name="{controls:T 'Battery'}" />
+                                <TextBlock Text="{controls:T 'BATTERY'}" Style="{StaticResource WidgetLabelStyle}" />
                             </StackPanel>
                             <TextBlock Grid.Column="1" Text="{Binding BatteryValue}" FontSize="17" FontWeight="SemiBold" />
                             <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding BatteryState}"
@@ -315,12 +316,12 @@
                         <Button Style="{StaticResource WidgetActionButtonStyle}"
                                 MinHeight="32" Padding="8,5" HorizontalAlignment="Left" IsEnabled="{Binding CanOptimizeMemory}"
                                 Click="OptimizeMemory_Click"
-                                ToolTip="Optimize memory (Ctrl+Shift+M)"
-                                AutomationProperties.Name="Optimize memory">
+                                ToolTip="{controls:T 'Optimize memory (Ctrl+Shift+M)'}"
+                                AutomationProperties.Name="{controls:T 'Optimize memory'}">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource SparkleIconGeometry}" Width="13" Height="13"
                                       Stretch="Uniform" Fill="{DynamicResource AccentBrush}" Margin="0,0,6,0" />
-                                <TextBlock Text="Optimize memory" FontSize="11" VerticalAlignment="Center"
+                                <TextBlock Text="{controls:T 'Optimize memory'}" FontSize="11" VerticalAlignment="Center"
                                            Foreground="{DynamicResource AccentBrush}" />
                             </StackPanel>
                         </Button>

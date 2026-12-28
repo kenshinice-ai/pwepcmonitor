@@ -25,6 +25,7 @@ PWE PC MONITOR is the Windows companion to [PWE Monitor](https://github.com/kens
 - Read-only fan RPM display. **There is no fan-control or hardware-write path.**
 - 89-sample CPU, GPU and power history.
 - System, dark and light themes using the PWE brand palette.
+- English and Simplified Chinese. The app follows the Windows language; **Language · 语言** in either menu changes it.
 - 1, 2, 3 or 5 second refresh intervals.
 - Optional full sensor list.
 - Launch-at-login setting stored for the current Windows user.

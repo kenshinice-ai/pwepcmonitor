@@ -1,5 +1,12 @@
 namespace Pwe.PcMonitor.Models;
 
+public enum LanguagePreference
+{
+    System,
+    English,
+    Chinese
+}
+
 public enum ThemePreference
 {
     System,
@@ -11,6 +18,7 @@ public sealed record AppSettings
 {
     public double RefreshSeconds { get; init; } = 2;
     public ThemePreference Theme { get; init; } = ThemePreference.System;
+    public LanguagePreference Language { get; init; } = LanguagePreference.System;
     public bool ShowAllSensors { get; init; }
     public bool ShowFloatingWidget { get; init; }
 
@@ -30,6 +38,7 @@ public sealed record AppSettings
     public AppSettings Checked() => this with
     {
         RefreshSeconds = IsRefreshChoice(RefreshSeconds) ? RefreshSeconds : 2,
-        Theme = Enum.IsDefined(Theme) ? Theme : ThemePreference.System
+        Theme = Enum.IsDefined(Theme) ? Theme : ThemePreference.System,
+        Language = Enum.IsDefined(Language) ? Language : LanguagePreference.System
     };
 }

@@ -6,6 +6,7 @@ using Pwe.PcMonitor.Models;
 using Pwe.PcMonitor.Services;
 using Pwe.PcMonitor.ViewModels;
 using Forms = System.Windows.Forms;
+using static Pwe.PcMonitor.Services.Localizer;
 
 namespace Pwe.PcMonitor;
 
@@ -33,7 +34,7 @@ public partial class App : System.Windows.Application
             AppDiagnostics.Write("DispatcherUnhandledException", args.Exception);
             args.Handled = true;
             if (_smokeTest) { Shutdown(1); return; }
-            ShowFailure("The dashboard encountered an unexpected error. Details were saved to the local diagnostic log.");
+            ShowFailure(T("The dashboard encountered an unexpected error. Details were saved to the local diagnostic log."));
         };
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
         {
@@ -106,7 +107,7 @@ public partial class App : System.Windows.Application
         catch (Exception exception)
         {
             AppDiagnostics.Write("Startup failed", exception);
-            ShowFailure($"PWE PC MONITOR could not start.\n\n{exception.GetType().Name}: {exception.Message}\n\nDiagnostic log:\n{AppDiagnostics.LogPath}");
+            ShowFailure(T("PWE PC MONITOR could not start.") + $"\n\n{exception.GetType().Name}: {exception.Message}\n\n" + T("Diagnostic log:") + $"\n{AppDiagnostics.LogPath}");
             Shutdown(1);
         }
     }
@@ -162,6 +163,14 @@ public partial class App : System.Windows.Application
             if (args.Button == Forms.MouseButtons.Left) ToggleWindow();
         };
         UpdateTrayIcon(0, HealthState.Calm);
+        // The menu may be the very thing that changed the language, so replace it once it has closed.
+        Localizer.Current.PropertyChanged += (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            if (_exiting || _trayIcon is null) return;
+            var old = _trayIcon.ContextMenuStrip;
+            _trayIcon.ContextMenuStrip = BuildTrayMenu();
+            old?.Dispose();
+        });
     }
 
     private Forms.ContextMenuStrip BuildTrayMenu()
@@ -173,44 +182,53 @@ public partial class App : System.Windows.Application
             ShowImageMargin = false,
             Renderer = new TrayMenuRenderer()
         };
-        menu.Items.Add("Open Dashboard", null, (_, _) => ShowWindow());
+        menu.Items.Add(T("Open Dashboard"), null, (_, _) => ShowWindow());
         menu.Items.Add(new Forms.ToolStripSeparator());
 
-        var refresh = new Forms.ToolStripMenuItem("Refresh Every");
+        var refresh = new Forms.ToolStripMenuItem(T("Refresh Every")) { Name = "refresh" };
         foreach (var seconds in new[] { 1d, 2d, 3d, 5d })
         {
-            var item = new Forms.ToolStripMenuItem($"{seconds:0} second{(seconds == 1 ? "" : "s")}") { Tag = seconds };
+            var item = new Forms.ToolStripMenuItem(seconds == 1 ? T("1 second") : T("{0} seconds", seconds)) { Tag = seconds };
             item.Click += (_, _) => { _viewModel?.SetRefresh((double)item.Tag); RefreshTrayChecks(menu); };
             refresh.DropDownItems.Add(item);
         }
         menu.Items.Add(refresh);
 
-        var theme = new Forms.ToolStripMenuItem("Theme");
+        var theme = new Forms.ToolStripMenuItem(T("Theme")) { Name = "theme" };
         foreach (var value in Enum.GetValues<ThemePreference>())
         {
-            var item = new Forms.ToolStripMenuItem(value.ToString()) { Tag = value };
+            var item = new Forms.ToolStripMenuItem(Choices.Name(value)) { Tag = value };
             item.Click += (_, _) => { _viewModel?.SetTheme((ThemePreference)item.Tag); RefreshTrayChecks(menu); };
             theme.DropDownItems.Add(item);
         }
         menu.Items.Add(theme);
 
-        var diagnostics = new Forms.ToolStripMenuItem("Sensor diagnostics");
+        var language = new Forms.ToolStripMenuItem(Choices.LanguageTitle) { Name = "language" };
+        foreach (var value in Enum.GetValues<LanguagePreference>())
+        {
+            var item = new Forms.ToolStripMenuItem(Choices.Name(value)) { Tag = value };
+            item.Click += (_, _) => _viewModel?.SetLanguage((LanguagePreference)item.Tag);
+            language.DropDownItems.Add(item);
+        }
+        menu.Items.Add(language);
+
+        var diagnostics = new Forms.ToolStripMenuItem(T("Sensor diagnostics")) { Name = "diagnostics" };
         menu.Items.Add(diagnostics);
 
-        var sensors = new Forms.ToolStripMenuItem("Show All Sensors");
+        var sensors = new Forms.ToolStripMenuItem(T("Show All Sensors")) { Name = "sensors" };
         sensors.Click += (_, _) => { _viewModel?.ToggleSensors(); RefreshTrayChecks(menu); };
         menu.Items.Add(sensors);
 
-        var floating = new Forms.ToolStripMenuItem("Show Floating Widget");
+        var floating = new Forms.ToolStripMenuItem(T("Show Floating Widget")) { Name = "floating" };
         floating.Click += (_, _) => ToggleFloatingWindow();
         menu.Items.Add(floating);
 
-        menu.Items.Add("Get PawnIO", null, (_, _) => OpenPawnIoInstaller());
-        menu.Items.Add("Recheck sensors", null, (_, _) => RecheckSensors());
-        menu.Items.Add("Restart with access", null, (_, _) => RestartAsAdministrator());
-        menu.Items.Add("Open sensor support guide", null, (_, _) => OpenSensorGuide());
+        menu.Items.Add(T("Get PawnIO"), null, (_, _) => OpenPawnIoInstaller());
+        menu.Items.Add(T("Recheck sensors"), null, (_, _) => RecheckSensors());
+        menu.Items.Add(T("Restart with access"), null, (_, _) => RestartAsAdministrator());
+        menu.Items.Add(T("Open sensor support guide"), null, (_, _) => OpenSensorGuide());
 
-        var startup = new Forms.ToolStripMenuItem("Launch at Login");
+        var startup = new Forms.ToolStripMenuItem(T("Launch at Login")) { Name = "startup" };
         startup.Click += (_, _) =>
         {
             ToggleStartup();
@@ -219,8 +237,8 @@ public partial class App : System.Windows.Application
         menu.Items.Add(startup);
 
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add($"Version {ProjectLinks.Version} · see all releases", null, (_, _) => ProjectLinks.Open(ProjectLinks.Releases));
-        menu.Items.Add("Quit PWE PC MONITOR", null, (_, _) => ExitApplication());
+        menu.Items.Add(T("Version {0} · see all releases", ProjectLinks.Version), null, (_, _) => ProjectLinks.Open(ProjectLinks.Releases));
+        menu.Items.Add(T("Quit PWE PC MONITOR"), null, (_, _) => ExitApplication());
         foreach (var item in menu.Items.OfType<Forms.ToolStripMenuItem>())
         {
             if (item.DropDown is not Forms.ToolStripDropDownMenu submenu) continue;
@@ -237,25 +255,30 @@ public partial class App : System.Windows.Application
         foreach (Forms.ToolStripItem root in menu.Items)
         {
             if (root is not Forms.ToolStripMenuItem item) continue;
-            if (item.Text == "Refresh Every")
+            if (item.Name == "refresh")
             {
                 foreach (Forms.ToolStripMenuItem child in item.DropDownItems)
                     child.Checked = child.Tag is double value && value == _viewModel.RefreshSeconds;
             }
-            else if (item.Text == "Theme")
+            else if (item.Name == "theme")
             {
                 foreach (Forms.ToolStripMenuItem child in item.DropDownItems)
                     child.Checked = child.Tag is ThemePreference value && value == _viewModel.Theme;
             }
-            else if (item.Text == "Sensor diagnostics")
+            else if (item.Name == "language")
+            {
+                foreach (Forms.ToolStripMenuItem child in item.DropDownItems)
+                    child.Checked = child.Tag is LanguagePreference value && value == _viewModel.Language;
+            }
+            else if (item.Name == "diagnostics")
             {
                 item.DropDownItems.Clear();
-                item.DropDownItems.Add("Copy diagnostics", null, (_, _) => CopyDiagnostics());
+                item.DropDownItems.Add(T("Copy diagnostics"), null, (_, _) => CopyDiagnostics());
                 item.DropDownItems.Add(new Forms.ToolStripSeparator());
                 var diagnostics = _viewModel.SensorDiagnostics;
                 if (diagnostics.Count == 0)
                 {
-                    item.DropDownItems.Add(new Forms.ToolStripMenuItem("All displayed channels are readable") { Enabled = false });
+                    item.DropDownItems.Add(new Forms.ToolStripMenuItem(T("All displayed channels are readable")) { Enabled = false });
                 }
                 else
                 {
@@ -263,9 +286,9 @@ public partial class App : System.Windows.Application
                         item.DropDownItems.Add(new Forms.ToolStripMenuItem(diagnostic) { Enabled = false });
                 }
             }
-            else if (item.Text == "Show All Sensors") item.Checked = _viewModel.ShowSensors;
-            else if (item.Text == "Show Floating Widget") item.Checked = _viewModel.ShowFloatingWidget;
-            else if (item.Text == "Launch at Login") item.Checked = StartupService.IsEnabled;
+            else if (item.Name == "sensors") item.Checked = _viewModel.ShowSensors;
+            else if (item.Name == "floating") item.Checked = _viewModel.ShowFloatingWidget;
+            else if (item.Name == "startup") item.Checked = StartupService.IsEnabled;
         }
     }
 
@@ -382,8 +405,8 @@ public partial class App : System.Windows.Application
     {
         if (_exiting || _trayIcon is null || _viewModel is null || _viewModel.Settings.TrayHintShown) return;
         _viewModel.MarkTrayHintShown();
-        _trayIcon.ShowBalloonTip(8000, "PWE PC MONITOR is still running",
-            "Click the PWE wing in the notification area to open it again. It may be behind the arrow. Right-click it to quit.",
+        _trayIcon.ShowBalloonTip(8000, T("PWE PC MONITOR is still running"),
+            T("Click the PWE wing in the notification area to open it again. It may be behind the arrow. Right-click it to quit."),
             Forms.ToolTipIcon.None);
         _trayIcon.BalloonTipClicked += (_, _) => ShowWindow();
     }
@@ -406,26 +429,26 @@ public partial class App : System.Windows.Application
     {
         if (SensorAccessService.IsElevated)
         {
-            MessageBox.Show("PWE PC MONITOR already has administrator access.", "PWE PC MONITOR", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(T("PWE PC MONITOR already has administrator access."), "PWE PC MONITOR", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
         switch (SensorAccessService.TryRestartElevated())
         {
             case ElevatedRestart.Started: ExitApplication(); break;
-            case ElevatedRestart.Failed: ShowFailure("Windows could not restart the app with administrator access. Details are in the local diagnostic log."); break;
+            case ElevatedRestart.Failed: ShowFailure(T("Windows could not restart the app with administrator access. Details are in the local diagnostic log.")); break;
             // Saying no to the Windows prompt is an answer, not an error.
         }
     }
 
     public void OpenSensorGuide()
     {
-        if (!SensorAccessService.OpenGuide()) ShowFailure("The sensor support guide could not be opened.");
+        if (!SensorAccessService.OpenGuide()) ShowFailure(T("The sensor support guide could not be opened."));
     }
 
     public void OpenPawnIoInstaller()
     {
-        if (!SensorAccessService.OpenInstaller()) ShowFailure("The official PawnIO installer could not be opened.");
+        if (!SensorAccessService.OpenInstaller()) ShowFailure(T("The official PawnIO installer could not be opened."));
     }
 
     public void ToggleStartup()
@@ -435,12 +458,12 @@ public partial class App : System.Windows.Application
         {
             // The person said no in Windows, so only Windows may turn it back on.
             MessageBox.Show(
-                "Launch at Login is switched off in Windows. Turn it on in Windows Settings → Apps → Startup, or in Task Manager → Startup apps.",
+                T("Launch at Login is switched off in Windows. Turn it on in Windows Settings → Apps → Startup, or in Task Manager → Startup apps."),
                 "PWE PC MONITOR", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
         if (!StartupService.SetEnabled(state != StartupState.On))
-            ShowFailure("Launch at Login could not be changed. Details are in the local diagnostic log.");
+            ShowFailure(T("Launch at Login could not be changed. Details are in the local diagnostic log."));
     }
 
     public void CopyDiagnostics()
@@ -449,14 +472,14 @@ public partial class App : System.Windows.Application
         try
         {
             System.Windows.Clipboard.SetDataObject(_viewModel.BuildDiagnosticsReport(), copy: true);
-            _trayIcon?.ShowBalloonTip(5000, "Diagnostics copied",
-                "Paste them into your report. They hold no PC name, user name or address.", Forms.ToolTipIcon.None);
+            _trayIcon?.ShowBalloonTip(5000, T("Diagnostics copied"),
+                T("Paste them into your report. They hold no PC name, user name or address."), Forms.ToolTipIcon.None);
         }
         catch (Exception exception)
         {
             // Another program may be holding the clipboard.
             AppDiagnostics.Write("Diagnostics could not be copied", exception);
-            ShowFailure("The diagnostics could not be copied. Try again in a moment.");
+            ShowFailure(T("The diagnostics could not be copied. Try again in a moment."));
         }
     }
 

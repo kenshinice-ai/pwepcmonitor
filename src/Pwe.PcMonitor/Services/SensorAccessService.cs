@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Security.Principal;
+using Microsoft.Win32;
 
 namespace Pwe.PcMonitor.Services;
 
@@ -22,7 +23,11 @@ public static class SensorAccessService
         {
             try
             {
-                return LibreHardwareMonitor.PawnIo.PawnIo.IsInstalled;
+                // The library looks this up once and remembers it for the whole run, so a driver
+                // installed meanwhile would never be found. Same key and value as the library.
+                using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+                using var key = machine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\PawnIO");
+                return Version.TryParse(key?.GetValue("DisplayVersion") as string, out _);
             }
             catch (Exception exception)
             {

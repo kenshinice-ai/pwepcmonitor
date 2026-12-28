@@ -10,6 +10,8 @@ internal sealed record HardwareDevice(string Type, string Name, string Id, IRead
 
 internal sealed record HardwareMetrics
 {
+    /// <summary>False while the hardware layer is still opening.</summary>
+    public bool IsReady { get; init; }
     public string? ProcessorName { get; init; }
     public string? GpuName { get; init; }
     public double? CpuUsage { get; init; }

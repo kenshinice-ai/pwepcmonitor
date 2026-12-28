@@ -14,7 +14,8 @@ public sealed class SystemSampler : IDisposable
     private bool _gpuProviderLogged;
     private bool _pawnIoInstalled;
     private bool _isElevated;
-    private int _hardwareRecheckRequested;
+    private int _recheckRequested;
+    private int _recheckHandled;
     private string _hardwareStatus = "Basic Windows metrics";
 
     public SystemSampler(bool enableEnhancedSensors = true)
@@ -37,6 +38,7 @@ public sealed class SystemSampler : IDisposable
                 ProcessorName = hardware.ProcessorName ?? basic.ProcessorName,
                 GpuName = hardware.GpuName ?? "GPU",
                 SensorStatus = _hardwareStatus,
+                HardwareGeneration = hardware.IsReady ? _recheckHandled : -1,
                 TemperatureStatus = hardware.TemperatureStatus,
                 Uptime = basic.Uptime,
                 CpuUsage = hardware.CpuUsage ?? basic.CpuUsage,
@@ -80,9 +82,11 @@ public sealed class SystemSampler : IDisposable
 
     private HardwareMetrics ReadHardware()
     {
-        if (!IsStarting && Interlocked.Exchange(ref _hardwareRecheckRequested, 0) != 0)
+        var requested = Volatile.Read(ref _recheckRequested);
+        if (!IsStarting && requested != _recheckHandled)
         {
             ResetHardwareAccess();
+            _recheckHandled = requested;
         }
 
         // Opening the hardware layer can take several seconds (6 s measured on a Ryzen 9 5900HX with
@@ -94,7 +98,8 @@ public sealed class SystemSampler : IDisposable
             _hardwareStatus = "Enhanced sensors starting";
             _opening = Task.Run(OpenHardware);
         }
-        if (IsStarting || _computer is null) return new HardwareMetrics();
+        if (IsStarting) return new HardwareMetrics();
+        if (_computer is null) return new HardwareMetrics { IsReady = true };
 
         try
         {
@@ -129,6 +134,7 @@ public sealed class SystemSampler : IDisposable
                 hasGpuTemperature);
             return metrics with
             {
+                IsReady = true,
                 TemperatureStatus = BuildTemperatureStatus(hasCpuTemperature, hasGpuTemperature, metrics.GpuProvider)
             };
         }
@@ -140,7 +146,7 @@ public sealed class SystemSampler : IDisposable
                     ? " · try administrator access"
                     : string.Empty;
             _hardwareStatus = $"Enhanced sensors unavailable · {exception.GetType().Name}{prerequisite}";
-            return new HardwareMetrics();
+            return new HardwareMetrics { IsReady = true };
         }
     }
 
@@ -190,10 +196,15 @@ public sealed class SystemSampler : IDisposable
         }
     }
 
-    public void RequestHardwareRecheck()
+    /// <summary>
+    /// Reopens the hardware layer. The first snapshot with this number or a later one in
+    /// HardwareGeneration holds the result. Null in safe mode, where there is nothing to reopen.
+    /// </summary>
+    public int? RequestHardwareRecheck()
     {
-        Interlocked.Exchange(ref _hardwareRecheckRequested, 1);
+        if (!_enableEnhancedSensors) return null;
         AppDiagnostics.Write("Sensor access recheck requested");
+        return Interlocked.Increment(ref _recheckRequested);
     }
 
     private void ResetHardwareAccess()

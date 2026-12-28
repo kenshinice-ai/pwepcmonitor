@@ -23,7 +23,11 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     private AppSettings _settings;
     private bool _isSampling;
     private bool _memoryActionInProgress;
+    private int? _pendingRecheck;
 
+    /// <summary>What the last "Recheck sensors" found. Without it a recheck that changes nothing looks broken.</summary>
+    public string RecheckStatus { get; private set; } = string.Empty;
+    public bool HasRecheckStatus => RecheckStatus.Length > 0;
     public string MemoryActionStatus { get; private set; } = string.Empty;
 
     public MonitorViewModel(AppSettingsService settingsService, bool enableEnhancedSensors = true)
@@ -92,7 +96,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         : NeedsPawnIo ? "CPU temperature needs the optional PawnIO driver."
         : string.Empty;
     public bool HasCpuTemperatureHint => NeedsElevation || NeedsPawnIo;
-    public bool HasThermalCard => HasThermalReadings || HasCpuTemperatureHint;
+    public bool HasThermalCard => HasThermalReadings || HasCpuTemperatureHint || HasRecheckStatus;
     public string CompactSecondaryLabel => HasGpuData ? "GPU" : HasBattery ? "BAT" : HasPowerData ? "POWER" : string.Empty;
     public string CompactSecondaryDescription => $"{CompactSecondaryLabel} · {CompactSecondaryValue} · {GpuSubIfSelected}";
     private string GpuSubIfSelected => HasGpuData ? GpuSub : CompactSecondarySub;
@@ -249,8 +253,32 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
 
     public void RecheckSensors()
     {
-        _sampler.RequestHardwareRecheck();
-        OnPropertyChanged(nameof(SensorAccessHint));
+        _pendingRecheck = _sampler.RequestHardwareRecheck();
+        SetRecheckStatus(_pendingRecheck is null ? "Safe mode is on, so the sensors stay closed." : "Checking the sensors…");
+    }
+
+    /// <summary>Once the dashboard has been read and closed, the answer has done its job.</summary>
+    public void DashboardClosed()
+    {
+        if (_pendingRecheck is null && HasRecheckStatus) SetRecheckStatus(string.Empty);
+    }
+
+    private void SetRecheckStatus(string text)
+    {
+        RecheckStatus = text;
+        OnPropertyChanged(nameof(RecheckStatus));
+        OnPropertyChanged(nameof(HasRecheckStatus));
+        OnPropertyChanged(nameof(HasThermalCard));
+    }
+
+    private void FinishRecheck(SystemSnapshot snapshot)
+    {
+        if (_pendingRecheck is not int pending || snapshot.HardwareGeneration < pending) return;
+        _pendingRecheck = null;
+        SetRecheckStatus(!CpuTemperatureMissing ? "Checked: the CPU temperature is there."
+            : NeedsPawnIo ? "Checked: PawnIO is not installed yet."
+            : NeedsElevation ? "Checked: PawnIO is there. One step left: restart with access."
+            : "Checked: this PC does not report a CPU temperature.");
     }
 
     public Task OptimizeMemoryAsync()
@@ -359,6 +387,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         OnPropertyChanged(nameof(FanSub));
         OnPropertyChanged(nameof(SensorDiagnostics));
         OnPropertyChanged(nameof(HasSensorDiagnostics));
+        FinishRecheck(next);
         SnapshotUpdated?.Invoke(this, next);
     }
 

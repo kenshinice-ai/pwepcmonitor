@@ -20,6 +20,7 @@ public partial class MainWindow : Window
         _viewModel = viewModel;
         DataContext = viewModel;
         SetRefreshSelection(viewModel.RefreshSeconds);
+        IsVisibleChanged += (_, e) => { if (e.NewValue is false) _viewModel.DashboardClosed(); };
     }
 
     public void ShowNearTray()

@@ -60,6 +60,12 @@ internal static class Program
         Check(vm.NeedsPawnIo && !vm.NeedsElevation, "Missing driver offers PawnIO, not a restart that would not help");
         apply.Invoke(vm, [new SystemSnapshot { Timestamp = DateTimeOffset.Now, CpuTemperature = 60, CpuTemperatureMax = 60, TemperatureStatus = "try administrator access" }]);
         Check(!vm.HasCpuTemperatureHint, "No hint once the CPU temperature reads");
+        // The answer to a recheck comes with the first readings taken after it, not with older ones.
+        typeof(MonitorViewModel).GetField("_pendingRecheck", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(vm, 3);
+        apply.Invoke(vm, [new SystemSnapshot { Timestamp = DateTimeOffset.Now, HardwareGeneration = 2, TemperatureStatus = "PawnIO may be required" }]);
+        Check(!vm.HasRecheckStatus, "Readings from before the recheck do not answer it");
+        apply.Invoke(vm, [new SystemSnapshot { Timestamp = DateTimeOffset.Now, HardwareGeneration = 3, TemperatureStatus = "try administrator access" }]);
+        Check(vm.RecheckStatus.Contains("One step left"), "A recheck that finds PawnIO names the next step");
         foreach (var (threads, columns) in new[] { (4, 8), (12, 12), (16, 16), (24, 12), (32, 16) })
         {
             apply.Invoke(vm, [new SystemSnapshot { Cores = Enumerable.Range(1, threads).Select(i => new CoreReading($"Core {i}", 10, null)).ToArray() }]);

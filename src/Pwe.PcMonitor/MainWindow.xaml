@@ -192,6 +192,9 @@
                                 <Button Content="Recheck sensors" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Left" Margin="-9,0,0,0"
                                         Click="RecheckSensors_Click"
                                         Visibility="{Binding NeedsPawnIo, Converter={StaticResource BoolVisibility}}" />
+                                <TextBlock Text="{Binding RecheckStatus}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,5,0,0"
+                                           AutomationProperties.LiveSetting="Polite"
+                                           Visibility="{Binding HasRecheckStatus, Converter={StaticResource BoolVisibility}}" />
                             </StackPanel>
                         </Border>
                         <Border Visibility="{Binding HasMemoryData, Converter={StaticResource BoolVisibility}}">

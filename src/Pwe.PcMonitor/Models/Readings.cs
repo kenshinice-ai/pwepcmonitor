@@ -28,6 +28,8 @@ public sealed record SystemSnapshot
     public string SensorStatus { get; init; } = "Basic Windows metrics";
     public string TemperatureStatus { get; init; } = "Temperature channels unavailable";
     public string GpuTemperatureSource { get; init; } = "GPU provider not detected";
+    /// <summary>Which "Recheck sensors" these hardware readings belong to; -1 while the sensors open.</summary>
+    public int HardwareGeneration { get; init; } = -1;
     public TimeSpan Uptime { get; init; }
 
     public double? CpuUsage { get; init; }

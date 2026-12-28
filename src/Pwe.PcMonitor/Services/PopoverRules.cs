@@ -8,6 +8,14 @@ internal static class PopoverRules
     private const double Width = 420;
     private const double Height = 860;
     private const double Margin = 13;
+    private const long SameClickMilliseconds = 500;
+
+    /// <summary>
+    /// Pressing the icon takes the focus from the dashboard, which closes it before the click arrives.
+    /// So the press decides: a dashboard that was open a moment ago is what the person wants closed.
+    /// </summary>
+    public static bool PressCloses(bool isVisible, long? dismissedAt, long now) =>
+        isVisible || (dismissedAt is { } at && now - at is >= 0 and < SameClickMilliseconds);
 
     /// <summary>
     /// The corner of the work area next to the notification area. On a small screen or at a large

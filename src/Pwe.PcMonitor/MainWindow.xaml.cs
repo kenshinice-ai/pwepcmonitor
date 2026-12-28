@@ -63,6 +63,15 @@ public partial class MainWindow : Window
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
 
+    /// <summary>When the dashboard last closed because the person went elsewhere (Environment.TickCount64).</summary>
+    public long? DismissedAt { get; private set; }
+
+    private void Dismiss()
+    {
+        DismissedAt = Environment.TickCount64;
+        Hide();
+    }
+
     public void AllowClose() => _allowClose = true;
 
     private void Window_Closing(object? sender, CancelEventArgs e)
@@ -84,7 +93,7 @@ public partial class MainWindow : Window
         // defer the check and keep the popover alive until that menu closes.
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, new Action(() =>
         {
-            if (IsVisible && !IsActive && _settingsMenu?.IsOpen != true) Hide();
+            if (IsVisible && !IsActive && _settingsMenu?.IsOpen != true) Dismiss();
         }));
     }
 
@@ -143,7 +152,7 @@ public partial class MainWindow : Window
         menu.Closed += (_, _) =>
         {
             _settingsMenu = null;
-            if (IsVisible && !IsActive) Hide();
+            if (IsVisible && !IsActive) Dismiss();
         };
         menu.IsOpen = true;
     }

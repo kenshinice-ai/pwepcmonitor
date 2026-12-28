@@ -23,6 +23,7 @@ public partial class App : System.Windows.Application
     private AppInstance? _instance;
     private bool _smokeTest;
     private bool _exiting;
+    private bool _pressCloses;
 
     public App()
     {
@@ -148,6 +149,11 @@ public partial class App : System.Windows.Application
             Text = "PWE PC MONITOR",
             Visible = true,
             ContextMenuStrip = BuildTrayMenu()
+        };
+        _trayIcon.MouseDown += (_, args) =>
+        {
+            if (args.Button == Forms.MouseButtons.Left && _window is not null)
+                _pressCloses = PopoverRules.PressCloses(_window.IsVisible, _window.DismissedAt, Environment.TickCount64);
         };
         _trayIcon.MouseClick += (_, args) =>
         {
@@ -354,7 +360,9 @@ public partial class App : System.Windows.Application
     private void ToggleWindow()
     {
         if (_exiting) return;
-        if (_window?.IsVisible == true) _window.Hide();
+        var closes = _pressCloses || _window?.IsVisible == true;
+        _pressCloses = false;
+        if (closes) _window?.Hide();
         else _window?.ShowNearTray(Forms.Screen.FromPoint(Forms.Cursor.Position));
     }
 

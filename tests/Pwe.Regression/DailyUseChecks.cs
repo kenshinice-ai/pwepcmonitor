@@ -89,6 +89,10 @@ internal static class DailyUseChecks
             var place = PopoverRules.Place(area, scale);
             check(place.Top >= 0 && place.Top + place.Height <= area.Height && place.Left + place.Width <= area.Width, $"The whole dashboard is on a 1080p screen at {scale:0%}");
         }
+        // U6: the second click on the icon closes the dashboard.
+        check(PopoverRules.PressCloses(true, null, 1000), "Pressing the icon with the dashboard open closes it");
+        check(PopoverRules.PressCloses(false, 900, 1000), "The same press took the focus first, and still closes it");
+        check(!PopoverRules.PressCloses(false, 100, 1000) && !PopoverRules.PressCloses(false, null, 1000), "A dashboard closed earlier opens again");
         check(PopoverRules.Place(new PixelRect(0, 0, 2560, 1392), 1) == new PixelRect(2127, 519, 420, 860), "A large screen keeps the full height");
         check(PopoverRules.Place(new PixelRect(-1920, 0, 1920, 1040), 1).Left == -433, "It opens on the screen to the left when that is where the icon is");
     }

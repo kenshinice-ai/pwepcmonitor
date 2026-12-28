@@ -1,0 +1,11 @@
+# A weekly look for new versions. Each pull request runs the same checks as any other change.
+version: 2
+updates:
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

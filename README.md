@@ -132,6 +132,8 @@ To build the installer, install [Inno Setup](https://jrsoftware.org/isinfo.php) 
 
 The second script installs, starts, upgrades and uninstalls a separate test copy. It does not touch an installed PWE PC MONITOR.
 
+The app carries its own .NET runtime, so a .NET security update reaches people only through a new release. Microsoft publishes them on the second Tuesday of a month. If one of its fixes touches the desktop runtime, build and publish a patch release.
+
 ## Architecture
 
 ```text

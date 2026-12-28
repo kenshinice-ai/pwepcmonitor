@@ -22,6 +22,7 @@ public partial class FloatingWindow : Window
     private readonly MonitorViewModel _viewModel;
     private readonly ReversibleFade _detailFade;
     private bool _allowClose;
+    private bool _asking;
     private bool _compactPointerOver;
     private bool _detailPointerOver;
     private bool _detailOpen;
@@ -222,8 +223,18 @@ public partial class FloatingWindow : Window
         if (_viewModel.ShowFloatingWidget) _viewModel.ToggleFloatingWidget();
     }
 
-    private async void OptimizeMemory_Click(object sender, RoutedEventArgs e)
+    private async void OptimizeMemory_Click(object sender, RoutedEventArgs e) => await ConfirmAndOptimizeMemoryAsync();
+
+    // The small button is easy to hit by accident, so the widget asks the same question as the dashboard.
+    private async Task ConfirmAndOptimizeMemoryAsync()
     {
+        if (_asking || !_viewModel.CanOptimizeMemory) return;
+        _asking = true;
+        bool confirmed;
+        try { confirmed = MemoryTrimQuestion.Ask(this); }
+        finally { _asking = false; }
+        if (!confirmed) return;
+
         SetDetailOpen(true);
         await _viewModel.OptimizeMemoryAsync();
     }
@@ -256,8 +267,7 @@ public partial class FloatingWindow : Window
             return;
 
         e.Handled = true;
-        SetDetailOpen(true);
-        await _viewModel.OptimizeMemoryAsync();
+        await ConfirmAndOptimizeMemoryAsync();
     }
 
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)

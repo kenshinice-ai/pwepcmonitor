@@ -139,6 +139,7 @@ public partial class MainWindow : Window
         menu.Items.Add(CreateActionItem("Open sensor support guide", ((App)Application.Current).OpenSensorGuide));
         menu.Items.Add(new Separator());
         // The app's "About": the only place it mentions support. See ProjectLinks.
+        menu.Items.Add(CreateVersionItem());
         menu.Items.Add(CreateActionItem("Source code on GitHub", () => ProjectLinks.Open(ProjectLinks.Repository)));
         menu.Items.Add(CreateActionItem("Support PWE…", () => ProjectLinks.Open(ProjectLinks.Support)));
         menu.Items.Add(new Separator());
@@ -184,6 +185,14 @@ public partial class MainWindow : Window
             });
         }
         return root;
+    }
+
+    /// <summary>The app never looks for updates by itself, so this is the way to find one.</summary>
+    private static System.Windows.Controls.MenuItem CreateVersionItem()
+    {
+        var item = CreateActionItem($"Version {ProjectLinks.Version} · see all releases", () => ProjectLinks.Open(ProjectLinks.Releases));
+        item.ToolTip = "Opens the download page in your browser. The app does not check for updates by itself.";
+        return item;
     }
 
     private System.Windows.Controls.MenuItem CreateThemeMenu()

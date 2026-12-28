@@ -218,6 +218,7 @@ public partial class App : System.Windows.Application
         menu.Items.Add(startup);
 
         menu.Items.Add(new Forms.ToolStripSeparator());
+        menu.Items.Add($"Version {ProjectLinks.Version} · see all releases", null, (_, _) => ProjectLinks.Open(ProjectLinks.Releases));
         menu.Items.Add("Quit PWE PC MONITOR", null, (_, _) => ExitApplication());
         foreach (var item in menu.Items.OfType<Forms.ToolStripMenuItem>())
         {

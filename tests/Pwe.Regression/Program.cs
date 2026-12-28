@@ -39,6 +39,8 @@ Check(Resolve(Reading("GPU Core", 60), Reading("GPU Hot Spot", 90)) == 60, "Core
 Check(Resolve(Reading("GPU Edge", 65)) == 65, "Edge remains supported");
 var pair = new[] { Reading("GPU Core", 55), Reading("GPU Core", 75, "adapter/1") };
 Check(Resolve(pair) == 75 && Resolve(pair.Reverse().ToArray()) == 75, "Same-name adapters retain independent cores");
+ReadingChecks.Run(Check);
+
 var empty = new SystemSnapshot();
 Check(empty.CpuUsage is null && empty.Timestamp is null, "Failed snapshot is not fresh zero");
 Check(empty.NetworkDownBytesPerSecond is null, "Missing network is not zero");
@@ -62,6 +64,13 @@ Check(StartupService.ShouldTakeOver(Entry(Zip), Installed, true, _ => true), "In
 Check(!StartupService.ShouldTakeOver(Entry(Installed), Zip, false, _ => true), "A zip copy never takes over an installed one");
 Check(StartupService.ShouldTakeOver(Entry(Installed), Zip, false, _ => false), "An entry whose program is gone is repaired");
 Check(StartupService.IsUnder(Installed, @"C:\Program Files") && !StartupService.IsUnder(@"C:\Program Files (x86)\a.exe", @"C:\Program Files"), "Installed folder test is exact");
+
+// Named events exist on Windows only; everything above also runs on a Mac or Linux.
+if (!OperatingSystem.IsWindows())
+{
+    Console.WriteLine($"{checks} regression checks passed; the single-instance checks need Windows.");
+    return;
+}
 
 var guard = $"PWE.PcMonitor.Test.{Guid.NewGuid():N}";
 using var shown = new ManualResetEventSlim();

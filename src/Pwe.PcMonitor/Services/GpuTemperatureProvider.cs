@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using LibreHardwareMonitor.Hardware;
 
 namespace Pwe.PcMonitor.Services;
 
@@ -45,9 +44,8 @@ internal static class GpuTemperatureProvider
          hardwareName.Contains("GPU", StringComparison.OrdinalIgnoreCase) ||
          hardwareName.Contains("Graphics", StringComparison.OrdinalIgnoreCase));
 
-    public static GpuVendor Detect(IHardware hardware)
+    public static GpuVendor Detect(string type, string name)
     {
-        var type = hardware.HardwareType.ToString();
         if (type.Equals("Cpu", StringComparison.OrdinalIgnoreCase)) return GpuVendor.Unknown;
         if (type.Equals("GpuNvidia", StringComparison.OrdinalIgnoreCase)) return GpuVendor.Nvidia;
         if (type.Equals("GpuAmd", StringComparison.OrdinalIgnoreCase)) return GpuVendor.Amd;
@@ -58,14 +56,13 @@ internal static class GpuTemperatureProvider
         // across versions, so only continue with name matching for GPU-like
         // hardware entries.
         var looksLikeGpu = type.StartsWith("Gpu", StringComparison.OrdinalIgnoreCase) ||
-                           hardware.Name.Contains("GPU", StringComparison.OrdinalIgnoreCase) ||
-                           hardware.Name.Contains("Graphics", StringComparison.OrdinalIgnoreCase) ||
-                           hardware.Name.Contains("Radeon", StringComparison.OrdinalIgnoreCase) ||
-                           hardware.Name.Contains("GeForce", StringComparison.OrdinalIgnoreCase) ||
-                           hardware.Name.Contains("Arc", StringComparison.OrdinalIgnoreCase);
+                           name.Contains("GPU", StringComparison.OrdinalIgnoreCase) ||
+                           name.Contains("Graphics", StringComparison.OrdinalIgnoreCase) ||
+                           name.Contains("Radeon", StringComparison.OrdinalIgnoreCase) ||
+                           name.Contains("GeForce", StringComparison.OrdinalIgnoreCase) ||
+                           name.Contains("Arc", StringComparison.OrdinalIgnoreCase);
         if (!looksLikeGpu) return GpuVendor.Unknown;
 
-        var name = hardware.Name;
         if (name.Contains("NVIDIA", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("GeForce", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("Quadro", StringComparison.OrdinalIgnoreCase) ||
@@ -80,10 +77,10 @@ internal static class GpuTemperatureProvider
         return GpuVendor.Unknown;
     }
 
-    public static bool IsTemperatureSensor(IHardware hardware, string name)
+    public static bool IsTemperatureSensor(string hardwareType, string hardwareName, string name)
     {
-        if (hardware.HardwareType.ToString().Equals("Cpu", StringComparison.OrdinalIgnoreCase)) return false;
-        return Detect(hardware) != GpuVendor.Unknown ||
+        if (hardwareType.Equals("Cpu", StringComparison.OrdinalIgnoreCase)) return false;
+        return Detect(hardwareType, hardwareName) != GpuVendor.Unknown ||
                name.Contains("GPU", StringComparison.OrdinalIgnoreCase) ||
                name.Contains("Graphics", StringComparison.OrdinalIgnoreCase) ||
                name.Contains("Hot Spot", StringComparison.OrdinalIgnoreCase) ||

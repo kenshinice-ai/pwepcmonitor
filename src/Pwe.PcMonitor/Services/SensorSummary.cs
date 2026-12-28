@@ -1,0 +1,217 @@
+using Pwe.PcMonitor.Models;
+
+namespace Pwe.PcMonitor.Services;
+
+/// <summary>One channel as the hardware library reports it. A null value is a channel without a reading.</summary>
+internal readonly record struct SensorChannel(string Type, string Name, double? Value);
+
+/// <summary>One device with its channels, detached from the hardware library so that tests can make one up.</summary>
+internal sealed record HardwareDevice(string Type, string Name, string Id, IReadOnlyList<SensorChannel> Channels);
+
+internal sealed record HardwareMetrics
+{
+    public string? ProcessorName { get; init; }
+    public string? GpuName { get; init; }
+    public double? CpuUsage { get; init; }
+    public double? CpuClockMhz { get; init; }
+    public double? CpuTemperature { get; init; }
+    public double? CpuTemperatureMax { get; init; }
+    public double? CpuPowerWatts { get; init; }
+    public double? GpuUsage { get; init; }
+    public double? GpuClockMhz { get; init; }
+    public double? GpuTemperature { get; init; }
+    public string GpuTemperatureSource { get; init; } = "GPU provider not detected";
+    /// <summary>The driver backend alone, without the note about several GPUs.</summary>
+    public string GpuProvider { get; init; } = "GPU provider not detected";
+    public bool GpuVendorRecognized { get; init; }
+    public double? GpuPowerWatts { get; init; }
+    public double? MotherboardTemperature { get; init; }
+    public double? MotherboardTemperatureMax { get; init; }
+    public string TemperatureStatus { get; init; } = "Temperature channels unavailable";
+    public IReadOnlyList<CoreReading> Cores { get; init; } = [];
+    public IReadOnlyList<FanReading> Fans { get; init; } = [];
+    public IReadOnlyList<SensorReading> Sensors { get; init; } = [];
+}
+
+/// <summary>
+/// Turns the few hundred channels of a PC into the dozen numbers the dashboard shows. It reads no
+/// hardware, so every rule here has a check in tests/Pwe.Regression/ReadingChecks.cs.
+/// </summary>
+internal static class SensorSummary
+{
+    public static HardwareMetrics Summarize(IReadOnlyList<HardwareDevice> devices)
+    {
+        var sensors = new List<SensorReading>();
+        var fans = new Dictionary<string, FanReading>(StringComparer.OrdinalIgnoreCase);
+        var cores = new List<CoreReading>();
+        var cpuTemps = new List<double>();
+        var cpuClocks = new List<double>();
+        var cpuPowers = new List<double>();
+        var gpuTemperatureReadings = new List<GpuTemperatureReading>();
+        var gpuVendors = new HashSet<GpuVendor>();
+        var gpuPowers = new List<double>();
+        var gpuLoads = new List<double>();
+        var gpuClocks = new List<double>();
+        var motherboardTemps = new List<double>();
+        double? cpuTotal = null;
+        string? processorName = null;
+        string? gpuName = null;
+
+        foreach (var device in devices)
+        {
+            var isCpu = IsCpu(device);
+            var isGpu = IsGpu(device);
+            var isMotherboard = IsMotherboard(device);
+            var vendor = isGpu ? GpuTemperatureProvider.Detect(device.Type, device.Name) : GpuVendor.Unknown;
+            if (isCpu) processorName ??= device.Name;
+            if (isGpu)
+            {
+                gpuName ??= device.Name;
+                if (vendor != GpuVendor.Unknown) gpuVendors.Add(vendor);
+            }
+
+            foreach (var channel in device.Channels)
+            {
+                if (channel.Value is not double value || !double.IsFinite(value)) continue;
+                var type = channel.Type;
+                var name = channel.Name;
+                sensors.Add(new SensorReading(device.Name, name, type, value, UnitFor(type)));
+                if (type == "Temperature" && value is <= -20 or >= 150) continue;
+                // Without administrator access the processor's registers read back as zero. A
+                // running CPU is never at 0 °C or 0 W, so that is a missing channel, not a value.
+                if (isCpu && type is "Temperature" or "Power" && value <= 0) continue;
+
+                if (type == "Fan")
+                {
+                    var fanName = $"{device.Name} · {name}";
+                    fans[fanName] = new FanReading(fanName, value);
+                }
+                else if (type is "Control" or "Level" && IsFanControlName(name))
+                {
+                    var fanName = $"{device.Name} · {name}";
+                    if (!fans.ContainsKey(fanName)) fans[fanName] = new FanReading(fanName, null, value);
+                }
+                else if (type == "Temperature")
+                {
+                    if (isCpu || IsCpuTemperatureSensor(device, name)) cpuTemps.Add(value);
+                    if (isGpu || GpuTemperatureProvider.IsTemperatureSensor(device.Type, device.Name, name))
+                        gpuTemperatureReadings.Add(new(vendor, device.Name, name, value, device.Id));
+                    if (isMotherboard) motherboardTemps.Add(value);
+                }
+                else if (isCpu && type == "Clock" && value > 0)
+                {
+                    cpuClocks.Add(value);
+                }
+                else if (isCpu && type == "Power" && IsPackageLike(name))
+                {
+                    cpuPowers.Add(value);
+                }
+                else if (isCpu && type == "Load")
+                {
+                    if (Has(name, "Total")) cpuTotal = value;
+                    // "CPU Core Max" is a summary of the others, not one more core.
+                    else if (Has(name, "Core") && !Has(name, "Max"))
+                        cores.Add(new CoreReading(name, value, FindMatchingClock(device.Channels, name)));
+                }
+                else if (isGpu && type == "Power" && IsPackageLike(name))
+                {
+                    gpuPowers.Add(value);
+                }
+                else if (isGpu && type == "Load" && (Has(name, "Core") || Has(name, "D3D")))
+                {
+                    gpuLoads.Add(value);
+                }
+                else if (isGpu && type == "Clock" && Has(name, "Core"))
+                {
+                    gpuClocks.Add(value);
+                }
+            }
+        }
+
+        if (cores.Count == 0 && cpuTotal is not null)
+            cores.Add(new CoreReading("CPU", cpuTotal.Value, Average(cpuClocks)));
+
+        var gpuTemperature = GpuTemperatureProvider.Resolve(gpuTemperatureReadings, gpuVendors);
+        var gpuCount = devices.Count(IsGpu);
+        return new HardwareMetrics
+        {
+            ProcessorName = processorName,
+            GpuName = gpuCount > 1 ? $"{gpuCount} GPUs · aggregate" : gpuName,
+            CpuUsage = cpuTotal,
+            CpuClockMhz = Average(cpuClocks),
+            CpuTemperature = PackageTemperature(devices) ?? Average(cpuTemps),
+            CpuTemperatureMax = Max(cpuTemps),
+            CpuPowerWatts = SumOrNull(cpuPowers),
+            GpuUsage = Max(gpuLoads),
+            GpuClockMhz = Max(gpuClocks),
+            GpuTemperature = gpuTemperature.Temperature,
+            GpuTemperatureSource = gpuCount > 1
+                ? $"{gpuTemperature.Source} · hottest core; load/clock maxima; power total"
+                : gpuTemperature.Source,
+            GpuProvider = gpuTemperature.Source,
+            GpuVendorRecognized = gpuTemperature.HasRecognizedVendor,
+            GpuPowerWatts = SumOrNull(gpuPowers),
+            MotherboardTemperature = Average(motherboardTemps),
+            MotherboardTemperatureMax = Max(motherboardTemps),
+            Cores = cores.Take(32).ToArray(),
+            Fans = fans.Values.OrderBy(item => item.Name).ToArray(),
+            Sensors = sensors.OrderBy(item => item.Group).ThenBy(item => item.Type).ThenBy(item => item.Name).ToArray()
+        };
+    }
+
+    private static bool IsCpu(HardwareDevice device) => device.Type.Equals("Cpu", StringComparison.OrdinalIgnoreCase);
+    private static bool IsGpu(HardwareDevice device) => GpuTemperatureProvider.IsGpu(device.Type, device.Name);
+    private static bool IsMotherboard(HardwareDevice device) =>
+        device.Type.Equals("Motherboard", StringComparison.OrdinalIgnoreCase) ||
+        device.Type.Equals("SuperIO", StringComparison.OrdinalIgnoreCase) ||
+        device.Type.Equals("EmbeddedController", StringComparison.OrdinalIgnoreCase);
+
+    private static bool Has(string text, string part) => text.Contains(part, StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsCpuTemperatureSensor(HardwareDevice device, string name)
+    {
+        if (IsGpu(device) || device.Type.Equals("Storage", StringComparison.OrdinalIgnoreCase)) return false;
+        return Has(name, "CPU") || Has(name, "Package") || Has(name, "Tctl") || Has(name, "Tdie") || Has(name, "Core");
+    }
+
+    private static double? PackageTemperature(IReadOnlyList<HardwareDevice> devices) => devices
+        .SelectMany(device => device.Channels.Select(channel => (Device: device, Channel: channel)))
+        .FirstOrDefault(item => item.Channel.Type == "Temperature" &&
+            item.Channel.Value is > 0 and < 150 &&
+            IsCpuTemperatureSensor(item.Device, item.Channel.Name) &&
+            (Has(item.Channel.Name, "Package") || Has(item.Channel.Name, "Tctl") || Has(item.Channel.Name, "Tdie") ||
+             item.Channel.Name.Equals("CPU Core", StringComparison.OrdinalIgnoreCase)))
+        .Channel.Value;
+
+    private static bool IsFanControlName(string name) => Has(name, "Fan") || Has(name, "Pump") || Has(name, "Cool");
+
+    private static bool IsPackageLike(string name) =>
+        Has(name, "Package") || Has(name, "Board") || Has(name, "Total") || name.Equals("GPU", StringComparison.OrdinalIgnoreCase);
+
+    private static double? FindMatchingClock(IReadOnlyList<SensorChannel> channels, string loadName)
+    {
+        var suffix = loadName.Replace("CPU ", string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("Load", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
+        return channels.FirstOrDefault(channel => channel.Type == "Clock" &&
+            (Has(channel.Name, suffix) || Has(suffix, channel.Name))).Value;
+    }
+
+    private static string UnitFor(string type) => type switch
+    {
+        "Temperature" => "°C",
+        "Fan" => "rpm",
+        "Clock" => "MHz",
+        "Load" or "Control" or "Level" => "%",
+        "Power" => "W",
+        "Voltage" => "V",
+        "Current" => "A",
+        "Throughput" => "B/s",
+        "Data" => "GB",
+        "SmallData" => "MB",
+        _ => string.Empty
+    };
+
+    private static double? Average(IReadOnlyCollection<double> values) => values.Count == 0 ? null : values.Average();
+    private static double? Max(IReadOnlyCollection<double> values) => values.Count == 0 ? null : values.Max();
+    private static double? SumOrNull(IReadOnlyCollection<double> values) => values.Count == 0 ? null : values.Sum();
+}

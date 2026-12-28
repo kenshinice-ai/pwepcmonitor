@@ -113,150 +113,24 @@ public sealed class SystemSampler : IDisposable
                 AppDiagnostics.Write($"Temperature inventory: {(string.IsNullOrWhiteSpace(temperatureInventory) ? "none" : temperatureInventory)}");
                 _hardwareInventoryLogged = true;
             }
-            var sensors = new List<SensorReading>();
-            var fans = new Dictionary<string, FanReading>(StringComparer.OrdinalIgnoreCase);
-            var cores = new List<CoreReading>();
-            var cpuTemps = new List<double>();
-            var cpuClocks = new List<double>();
-            var cpuPowers = new List<double>();
-            var gpuTemperatureReadings = new List<GpuTemperatureReading>();
-            var gpuVendors = new HashSet<GpuVendor>();
-            var gpuPowers = new List<double>();
-            var gpuLoads = new List<double>();
-            var gpuClocks = new List<double>();
-            var motherboardTemps = new List<double>();
-            double? cpuTotal = null;
-            string? processorName = null;
-            string? gpuName = null;
-
-            foreach (var hardware in allHardware)
+            var metrics = SensorSummary.Summarize(allHardware.Select(Detach).ToArray());
+            if (metrics.GpuVendorRecognized && !_gpuProviderLogged)
             {
-                var hardwareType = hardware.HardwareType.ToString();
-                var isCpu = hardwareType.Equals("Cpu", StringComparison.OrdinalIgnoreCase);
-                var isGpu = IsGpuHardware(hardware);
-                var isMotherboard = IsMotherboardHardware(hardwareType);
-                if (isCpu) processorName ??= hardware.Name;
-                if (isGpu)
-                {
-                    gpuName ??= hardware.Name;
-                    var vendor = GpuTemperatureProvider.Detect(hardware);
-                    if (vendor != GpuVendor.Unknown) gpuVendors.Add(vendor);
-                }
-
-                foreach (var sensor in hardware.Sensors)
-                {
-                    if (sensor.Value is not float raw || !float.IsFinite(raw)) continue;
-                    var value = (double)raw;
-                    var type = sensor.SensorType.ToString();
-                    var name = sensor.Name;
-                    var unit = UnitFor(type);
-                    sensors.Add(new SensorReading(hardware.Name, name, type, value, unit));
-                    if (type == "Temperature" && value is <= -20 or >= 150) continue;
-                    // Without administrator access the processor's registers read back as zero. A
-                    // running CPU is never at 0 °C or 0 W, so that is a missing channel, not a value.
-                    if (isCpu && type is "Temperature" or "Power" && value <= 0) continue;
-
-                    if (type == "Fan")
-                    {
-                        var fanName = $"{hardware.Name} · {name}";
-                        fans[fanName] = new FanReading(fanName, value);
-                    }
-                    else if ((type == "Control" || type == "Level") && IsFanControlName(name))
-                    {
-                        var fanName = $"{hardware.Name} · {name}";
-                        if (!fans.ContainsKey(fanName)) fans[fanName] = new FanReading(fanName, null, value);
-                    }
-                    else if (type == "Temperature")
-                    {
-                        if (isCpu || IsCpuTemperatureSensor(hardware, name)) cpuTemps.Add(value);
-                        if (isGpu || IsGpuTemperatureSensor(hardware, name))
-                        {
-                            gpuTemperatureReadings.Add(new(
-                                isGpu ? GpuTemperatureProvider.Detect(hardware) : GpuVendor.Unknown,
-                                hardware.Name,
-                                name,
-                                value,
-                                hardware.Identifier.ToString()));
-                        }
-                        if (isMotherboard) motherboardTemps.Add(value);
-                    }
-                    else if (isCpu && type == "Clock" && value > 0)
-                    {
-                        cpuClocks.Add(value);
-                    }
-                    else if (isCpu && type == "Power" && IsPackageLike(name))
-                    {
-                        cpuPowers.Add(value);
-                    }
-                    else if (isCpu && type == "Load")
-                    {
-                        if (name.Contains("Total", StringComparison.OrdinalIgnoreCase)) cpuTotal = value;
-                        // "CPU Core Max" is a summary of the others, not one more core.
-                        else if (name.Contains("Core", StringComparison.OrdinalIgnoreCase) &&
-                                 !name.Contains("Max", StringComparison.OrdinalIgnoreCase))
-                        {
-                            var clock = FindMatchingClock(hardware.Sensors, name);
-                            cores.Add(new CoreReading(name, value, clock));
-                        }
-                    }
-                    else if (isGpu && type == "Power" && IsPackageLike(name))
-                    {
-                        gpuPowers.Add(value);
-                    }
-                    else if (isGpu && type == "Load" &&
-                             (name.Contains("Core", StringComparison.OrdinalIgnoreCase) ||
-                              name.Contains("D3D", StringComparison.OrdinalIgnoreCase)))
-                    {
-                        gpuLoads.Add(value);
-                    }
-                    else if (isGpu && type == "Clock" && name.Contains("Core", StringComparison.OrdinalIgnoreCase))
-                    {
-                        gpuClocks.Add(value);
-                    }
-                }
-            }
-
-            if (cores.Count == 0 && cpuTotal is not null)
-            {
-                cores.Add(new CoreReading("CPU", cpuTotal.Value, Average(cpuClocks)));
-            }
-
-            var gpuTemperature = GpuTemperatureProvider.Resolve(gpuTemperatureReadings, gpuVendors);
-            if (gpuTemperature.HasRecognizedVendor && !_gpuProviderLogged)
-            {
-                AppDiagnostics.Write($"GPU temperature provider: {gpuTemperature.Source}");
+                AppDiagnostics.Write($"GPU temperature provider: {metrics.GpuProvider}");
                 _gpuProviderLogged = true;
             }
 
+            var hasCpuTemperature = metrics.CpuTemperatureMax is not null;
+            var hasGpuTemperature = metrics.GpuTemperature is not null;
             _hardwareStatus = BuildHardwareStatus(
-                sensors.Count,
-                motherboardTemps.Count > 0,
-                fans.Values.Any(item => item.Rpm is > 0),
-                cpuTemps.Count > 0,
-                gpuTemperature.Temperature is not null);
-            var gpuCount = allHardware.Count(IsGpuHardware);
-            return new HardwareMetrics
+                metrics.Sensors.Count,
+                metrics.MotherboardTemperature is not null,
+                metrics.Fans.Any(item => item.Rpm is > 0),
+                hasCpuTemperature,
+                hasGpuTemperature);
+            return metrics with
             {
-                ProcessorName = processorName,
-                GpuName = gpuCount > 1 ? $"{gpuCount} GPUs · aggregate" : gpuName,
-                CpuUsage = cpuTotal,
-                CpuClockMhz = Average(cpuClocks),
-                CpuTemperature = PreferNamedTemperature(allHardware, isCpu: true) ?? Average(cpuTemps),
-                CpuTemperatureMax = Max(cpuTemps),
-                CpuPowerWatts = SumOrNull(cpuPowers),
-                GpuUsage = Max(gpuLoads),
-                GpuClockMhz = Max(gpuClocks),
-                GpuTemperature = gpuTemperature.Temperature,
-                GpuTemperatureSource = gpuCount > 1
-                    ? $"{gpuTemperature.Source} · hottest core; load/clock maxima; power total"
-                    : gpuTemperature.Source,
-                GpuPowerWatts = SumOrNull(gpuPowers),
-                MotherboardTemperature = Average(motherboardTemps),
-                MotherboardTemperatureMax = Max(motherboardTemps),
-                TemperatureStatus = BuildTemperatureStatus(cpuTemps.Count > 0, gpuTemperature.Temperature is not null, gpuTemperature.Source),
-                Cores = cores.Take(32).ToArray(),
-                Fans = fans.Values.OrderBy(item => item.Name).ToArray(),
-                Sensors = sensors.OrderBy(item => item.Group).ThenBy(item => item.Type).ThenBy(item => item.Name).ToArray()
+                TemperatureStatus = BuildTemperatureStatus(hasCpuTemperature, hasGpuTemperature, metrics.GpuProvider)
             };
         }
         catch (Exception exception)
@@ -396,33 +270,11 @@ public sealed class SystemSampler : IDisposable
         source?.Contains("ADL", StringComparison.OrdinalIgnoreCase) == true ||
         source?.Contains("IGCL", StringComparison.OrdinalIgnoreCase) == true;
 
-    private static bool IsGpuHardware(IHardware hardware) =>
-        GpuTemperatureProvider.IsGpu(hardware.HardwareType.ToString(), hardware.Name);
-
-    private static bool IsCpuTemperatureSensor(IHardware hardware, string name)
-    {
-        if (IsGpuHardware(hardware) || hardware.HardwareType.ToString().Equals("Storage", StringComparison.OrdinalIgnoreCase)) return false;
-        return name.Contains("CPU", StringComparison.OrdinalIgnoreCase) ||
-               name.Contains("Package", StringComparison.OrdinalIgnoreCase) ||
-               name.Contains("Tctl", StringComparison.OrdinalIgnoreCase) ||
-               name.Contains("Tdie", StringComparison.OrdinalIgnoreCase) ||
-               name.Contains("Core", StringComparison.OrdinalIgnoreCase);
-    }
-
-    private static bool IsGpuTemperatureSensor(IHardware hardware, string name)
-    {
-        return GpuTemperatureProvider.IsTemperatureSensor(hardware, name);
-    }
-
-    private static bool IsMotherboardHardware(string hardwareType) =>
-        hardwareType.Equals("Motherboard", StringComparison.OrdinalIgnoreCase) ||
-        hardwareType.Equals("SuperIO", StringComparison.OrdinalIgnoreCase) ||
-        hardwareType.Equals("EmbeddedController", StringComparison.OrdinalIgnoreCase);
-
-    private static bool IsFanControlName(string name) =>
-        name.Contains("Fan", StringComparison.OrdinalIgnoreCase) ||
-        name.Contains("Pump", StringComparison.OrdinalIgnoreCase) ||
-        name.Contains("Cool", StringComparison.OrdinalIgnoreCase);
+    private static HardwareDevice Detach(IHardware hardware) => new(
+        hardware.HardwareType.ToString(),
+        hardware.Name,
+        hardware.Identifier.ToString(),
+        hardware.Sensors.Select(sensor => new SensorChannel(sensor.SensorType.ToString(), sensor.Name, sensor.Value)).ToArray());
 
     private static IEnumerable<IHardware> Flatten(IEnumerable<IHardware> roots)
     {
@@ -432,56 +284,6 @@ public sealed class SystemSampler : IDisposable
             foreach (var child in Flatten(hardware.SubHardware)) yield return child;
         }
     }
-
-    private static double? FindMatchingClock(IEnumerable<ISensor> sensors, string loadName)
-    {
-        var suffix = loadName.Replace("CPU ", string.Empty, StringComparison.OrdinalIgnoreCase)
-            .Replace("Load", string.Empty, StringComparison.OrdinalIgnoreCase).Trim();
-        return sensors.FirstOrDefault(sensor => sensor.SensorType.ToString() == "Clock" &&
-            (sensor.Name.Contains(suffix, StringComparison.OrdinalIgnoreCase) ||
-             suffix.Contains(sensor.Name, StringComparison.OrdinalIgnoreCase)))?.Value;
-    }
-
-    private static double? PreferNamedTemperature(IEnumerable<IHardware> hardware, bool isCpu)
-    {
-        var candidate = hardware
-            .SelectMany(item => item.Sensors.Select(sensor => (Hardware: item, Sensor: sensor)))
-            .FirstOrDefault(item => item.Sensor.SensorType.ToString() == "Temperature" &&
-                item.Sensor.Value is < 150 && item.Sensor.Value > (isCpu ? 0 : -20) &&
-                (isCpu
-                    ? IsCpuTemperatureSensor(item.Hardware, item.Sensor.Name) &&
-                      (item.Sensor.Name.Contains("Package", StringComparison.OrdinalIgnoreCase) ||
-                       item.Sensor.Name.Contains("Tctl", StringComparison.OrdinalIgnoreCase) ||
-                       item.Sensor.Name.Contains("Tdie", StringComparison.OrdinalIgnoreCase) ||
-                       item.Sensor.Name.Equals("CPU Core", StringComparison.OrdinalIgnoreCase))
-                    : IsGpuTemperatureSensor(item.Hardware, item.Sensor.Name)));
-        return candidate.Sensor?.Value;
-    }
-
-    private static bool IsPackageLike(string name) =>
-        name.Contains("Package", StringComparison.OrdinalIgnoreCase) ||
-        name.Contains("Board", StringComparison.OrdinalIgnoreCase) ||
-        name.Contains("Total", StringComparison.OrdinalIgnoreCase) ||
-        name.Equals("GPU", StringComparison.OrdinalIgnoreCase);
-
-    private static string UnitFor(string type) => type switch
-    {
-        "Temperature" => "°C",
-        "Fan" => "rpm",
-        "Clock" => "MHz",
-        "Load" or "Control" or "Level" => "%",
-        "Power" => "W",
-        "Voltage" => "V",
-        "Current" => "A",
-        "Throughput" => "B/s",
-        "Data" => "GB",
-        "SmallData" => "MB",
-        _ => string.Empty
-    };
-
-    private static double? Average(IReadOnlyCollection<double> values) => values.Count == 0 ? null : values.Average();
-    private static double? Max(IReadOnlyCollection<double> values) => values.Count == 0 ? null : values.Max();
-    private static double? SumOrNull(IReadOnlyCollection<double> values) => values.Count == 0 ? null : values.Sum();
 
     public void Dispose()
     {
@@ -501,27 +303,5 @@ public sealed class SystemSampler : IDisposable
         }
         public void VisitSensor(ISensor sensor) { }
         public void VisitParameter(IParameter parameter) { }
-    }
-
-    private sealed record HardwareMetrics
-    {
-        public string? ProcessorName { get; init; }
-        public string? GpuName { get; init; }
-        public double? CpuUsage { get; init; }
-        public double? CpuClockMhz { get; init; }
-        public double? CpuTemperature { get; init; }
-        public double? CpuTemperatureMax { get; init; }
-        public double? CpuPowerWatts { get; init; }
-        public double? GpuUsage { get; init; }
-        public double? GpuClockMhz { get; init; }
-        public double? GpuTemperature { get; init; }
-        public string GpuTemperatureSource { get; init; } = "GPU provider not detected";
-        public double? GpuPowerWatts { get; init; }
-        public double? MotherboardTemperature { get; init; }
-        public double? MotherboardTemperatureMax { get; init; }
-        public string TemperatureStatus { get; init; } = "Temperature channels unavailable";
-        public IReadOnlyList<CoreReading> Cores { get; init; } = [];
-        public IReadOnlyList<FanReading> Fans { get; init; } = [];
-        public IReadOnlyList<SensorReading> Sensors { get; init; } = [];
     }
 }

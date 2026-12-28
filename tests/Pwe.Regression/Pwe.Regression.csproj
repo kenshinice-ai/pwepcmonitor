@@ -14,6 +14,6 @@
     <Compile Include="../../src/Pwe.PcMonitor/Services/GpuTemperatureProvider.cs" Link="GpuTemperatureProvider.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Models/Readings.cs" Link="Readings.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Models/HealthState.cs" Link="HealthState.cs" />
-    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <Compile Include="../../src/Pwe.PcMonitor/Services/SensorSummary.cs" Link="SensorSummary.cs" />
   </ItemGroup>
 </Project>

@@ -10,7 +10,7 @@ namespace Pwe.PcMonitor.Services;
 /// (installer/PwePcMonitor.iss uses the same names).
 /// </summary>
 /// <remarks>
-/// The copy that is running may be elevated ("Restart with sensor access") while the next launch is
+/// The copy that is running may be elevated ("Restart with access") while the next launch is
 /// not, so the events carry their own descriptor: people signed in to this session may signal them,
 /// at medium integrity. Both signals only do what the tray menu already offers.
 /// </remarks>

@@ -45,7 +45,7 @@ VersionInfoDescription={#Name} Setup
 DefaultDirName={autopf}\{#Name}
 DisableDirPage=yes
 DisableProgramGroupPage=yes
-; Program Files, because "Restart with sensor access" runs this program as administrator: a folder
+; Program Files, because "Restart with access" runs this program as administrator: a folder
 ; that any program of the person can write to would let them swap what gets elevated.
 #ifdef TestCopy
 PrivilegesRequired=lowest

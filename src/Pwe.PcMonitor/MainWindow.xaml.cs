@@ -133,9 +133,9 @@ public partial class MainWindow : Window
         optimizeMemory.IsEnabled = _viewModel.CanOptimizeMemory;
         menu.Items.Add(optimizeMemory);
         menu.Items.Add(new Separator());
-        menu.Items.Add(CreateActionItem("Get PawnIO installer", ((App)Application.Current).OpenPawnIoInstaller));
-        menu.Items.Add(CreateActionItem("Recheck sensor access", ((App)Application.Current).RecheckSensors));
-        menu.Items.Add(CreateActionItem("Restart with sensor access", ((App)Application.Current).RestartAsAdministrator));
+        menu.Items.Add(CreateActionItem("Get PawnIO", ((App)Application.Current).OpenPawnIoInstaller));
+        menu.Items.Add(CreateActionItem("Recheck sensors", ((App)Application.Current).RecheckSensors));
+        menu.Items.Add(CreateActionItem("Restart with access", ((App)Application.Current).RestartAsAdministrator));
         menu.Items.Add(CreateActionItem("Open sensor support guide", ((App)Application.Current).OpenSensorGuide));
         menu.Items.Add(new Separator());
         // The app's "About": the only place it mentions support. See ProjectLinks.

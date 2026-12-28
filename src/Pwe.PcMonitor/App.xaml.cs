@@ -204,9 +204,9 @@ public partial class App : System.Windows.Application
         floating.Click += (_, _) => ToggleFloatingWindow();
         menu.Items.Add(floating);
 
-        menu.Items.Add("Get PawnIO installer", null, (_, _) => OpenPawnIoInstaller());
-        menu.Items.Add("Recheck sensor access", null, (_, _) => RecheckSensors());
-        menu.Items.Add("Restart with sensor access", null, (_, _) => RestartAsAdministrator());
+        menu.Items.Add("Get PawnIO", null, (_, _) => OpenPawnIoInstaller());
+        menu.Items.Add("Recheck sensors", null, (_, _) => RecheckSensors());
+        menu.Items.Add("Restart with access", null, (_, _) => RestartAsAdministrator());
         menu.Items.Add("Open sensor support guide", null, (_, _) => OpenSensorGuide());
 
         var startup = new Forms.ToolStripMenuItem("Launch at Login");
@@ -402,12 +402,16 @@ public partial class App : System.Windows.Application
     {
         if (SensorAccessService.IsElevated)
         {
-            ShowFailure("PWE PC MONITOR is already running with administrator access.");
+            MessageBox.Show("PWE PC MONITOR already has administrator access.", "PWE PC MONITOR", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
-        if (SensorAccessService.TryRestartElevated()) ExitApplication();
-        else ShowFailure("Administrator restart was cancelled or unavailable.");
+        switch (SensorAccessService.TryRestartElevated())
+        {
+            case ElevatedRestart.Started: ExitApplication(); break;
+            case ElevatedRestart.Failed: ShowFailure("Windows could not restart the app with administrator access. Details are in the local diagnostic log."); break;
+            // Saying no to the Windows prompt is an answer, not an error.
+        }
     }
 
     public void OpenSensorGuide()

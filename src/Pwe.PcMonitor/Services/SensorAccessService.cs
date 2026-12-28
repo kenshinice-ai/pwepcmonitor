@@ -5,6 +5,8 @@ using Microsoft.Win32;
 
 namespace Pwe.PcMonitor.Services;
 
+public enum ElevatedRestart { Started, Cancelled, Failed }
+
 /// <summary>
 /// Keeps privileged sensor setup behind explicit user actions. The monitor itself
 /// remains asInvoker and never silently installs a kernel driver.
@@ -13,6 +15,8 @@ public static class SensorAccessService
 {
     public const string GuideUrl = "https://github.com/namazso/PawnIO.Setup/releases";
     public const string InstallerUrl = "https://github.com/namazso/PawnIO.Setup/releases/latest/download/PawnIO_setup.exe";
+
+    private const int CancelledByPerson = 1223; // ERROR_CANCELLED
 
     /// <summary>Tells the elevated copy to wait for this one to leave (AppInstance).</summary>
     public const string AfterRestartArgument = "--after-restart";
@@ -53,10 +57,10 @@ public static class SensorAccessService
         }
     }
 
-    public static bool TryRestartElevated()
+    public static ElevatedRestart TryRestartElevated()
     {
         var executable = Environment.ProcessPath;
-        if (string.IsNullOrWhiteSpace(executable)) return false;
+        if (string.IsNullOrWhiteSpace(executable)) return ElevatedRestart.Failed;
 
         try
         {
@@ -68,17 +72,16 @@ public static class SensorAccessService
                 UseShellExecute = true,
                 Verb = "runas"
             });
-            return true;
+            return ElevatedRestart.Started;
         }
-        catch (Win32Exception)
+        catch (Win32Exception exception) when (exception.NativeErrorCode == CancelledByPerson)
         {
-            // User cancelled the UAC prompt, or the shell rejected elevation.
-            return false;
+            return ElevatedRestart.Cancelled;
         }
         catch (Exception exception)
         {
             AppDiagnostics.Write("Elevated sensor restart failed", exception);
-            return false;
+            return ElevatedRestart.Failed;
         }
     }
 

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" width="1200" height="640" role="img" aria-labelledby="t d" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',sans-serif">
+<title id="t">读数对不对</title><desc id="d">用模拟传感器跑已发布的 0.9.0，比较真实值和显示值</desc>
+<defs><marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#536174"/></marker><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B03A24"/></marker><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F6B45"/></marker></defs>
+<rect width="1200" height="640" fill="#FAF8F4"/>
+<text x="40" y="50" font-size="24" fill="#0E1729" font-weight="700" text-anchor="start">读数对不对：真实值和 0.9.0 显示的值</text>
+<text x="40" y="76" font-size="14" fill="#536174" font-weight="400" text-anchor="start">在云端运行 0.9.0 发布包里的汇总代码，传感器是模拟的，不是真机读数</text>
+<rect x="40" y="100" width="560" height="500" rx="12" fill="#fff" stroke="#D9D4CA" stroke-width="1.2" />
+<text x="64" y="132" font-size="16" fill="#0E1729" font-weight="700" text-anchor="start">Intel：CPU 越凉，「CPU max」越高（C1）</text>
+<text x="64" y="156" font-size="12.5" fill="#536174" font-weight="400" text-anchor="start">按上限 TjMax 100 °C 模拟，各核温度相同</text>
+<path d="M110 540.0 L560 540.0" fill="none" stroke="#E7E2D8" stroke-width="1" stroke-linejoin="round"  />
+<text x="100" y="544.0" font-size="12" fill="#536174" font-weight="400" text-anchor="end">20</text>
+<path d="M110 457.5 L560 457.5" fill="none" stroke="#E7E2D8" stroke-width="1" stroke-linejoin="round"  />
+<text x="100" y="461.5" font-size="12" fill="#536174" font-weight="400" text-anchor="end">40</text>
+<path d="M110 375.0 L560 375.0" fill="none" stroke="#E7E2D8" stroke-width="1" stroke-linejoin="round"  />
+<text x="100" y="379.0" font-size="12" fill="#536174" font-weight="400" text-anchor="end">60</text>
+<path d="M110 292.5 L560 292.5" fill="none" stroke="#E7E2D8" stroke-width="1" stroke-linejoin="round"  />
+<text x="100" y="296.5" font-size="12" fill="#536174" font-weight="400" text-anchor="end">80</text>
+<path d="M110 210.0 L560 210.0" fill="none" stroke="#E7E2D8" stroke-width="1" stroke-linejoin="round"  />
+<text x="100" y="214.0" font-size="12" fill="#536174" font-weight="400" text-anchor="end">100</text>
+<text x="110.0" y="562" font-size="12" fill="#536174" font-weight="400" text-anchor="middle">20</text>
+<text x="200.0" y="562" font-size="12" fill="#536174" font-weight="400" text-anchor="middle">35</text>
+<text x="290.0" y="562" font-size="12" fill="#536174" font-weight="400" text-anchor="middle">50</text>
+<text x="380.0" y="562" font-size="12" fill="#536174" font-weight="400" text-anchor="middle">65</text>
+<text x="470.0" y="562" font-size="12" fill="#536174" font-weight="400" text-anchor="middle">80</text>
+<text x="560.0" y="562" font-size="12" fill="#536174" font-weight="400" text-anchor="middle">95</text>
+<text x="335" y="586" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">真实 CPU 温度 °C</text>
+<text x="76" y="190" font-size="12.5" fill="#536174" font-weight="400" text-anchor="start">显示 °C</text>
+<path d="M110.0 313.125 L560.0 313.125" fill="none" stroke="#A16207" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="5 5" />
+<text x="338.0" y="305.125" font-size="12" fill="#A16207" font-weight="400" text-anchor="end">75 °C 起算 WARM</text>
+<path d="M110.0 540.0 L560.0 230.625" fill="none" stroke="#2a78d6" stroke-width="2.4" stroke-linejoin="round"  />
+<path d="M110.0 292.5 L290.0 416.25" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round"  />
+<path d="M290.0 415.25 L560.0 229.625" fill="none" stroke="#c2410c" stroke-width="3" stroke-linejoin="round" stroke-dasharray="9 7" />
+<text x="206.0" y="354.375" font-size="13.5" fill="#0E1729" font-weight="700" text-anchor="start">0.9.0 显示</text>
+<text x="188.0" y="502.875" font-size="13.5" fill="#0E1729" font-weight="700" text-anchor="start">真实值</text>
+<text x="398.0" y="375.0" font-size="12.5" fill="#536174" font-weight="400" text-anchor="start">过了 50 °C 两者重合</text>
+<rect x="620" y="100" width="540" height="500" rx="12" fill="#fff" stroke="#D9D4CA" stroke-width="1.2" />
+<text x="644" y="132" font-size="16" fill="#0E1729" font-weight="700" text-anchor="start">其他几处</text>
+<text x="844" y="164" font-size="13" fill="#536174" font-weight="600" text-anchor="start">真实</text>
+<text x="992" y="164" font-size="13" fill="#536174" font-weight="600" text-anchor="start">0.9.0 显示</text>
+<path d="M644 182 L1136 182" fill="none" stroke="#E7E2D8" stroke-width="1" stroke-linejoin="round"  />
+<rect x="644" y="204" width="27.2" height="20" rx="10" fill="#FBE9E5" stroke="none" stroke-width="0" />
+<text x="657.6" y="218.5" font-size="12" fill="#B03A24" font-weight="600" text-anchor="middle">C1</text>
+<text x="694" y="212" font-size="14.5" fill="#0E1729" font-weight="600" text-anchor="start">CPU 最高温</text>
+<text x="694" y="233" font-size="12.5" fill="#536174" font-weight="400" text-anchor="start">Intel 空闲</text>
+<text x="844" y="220" font-size="15" fill="#0E1729" font-weight="400" text-anchor="start">32 °C</text>
+<text x="992" y="220" font-size="15.5" fill="#B03A24" font-weight="700" text-anchor="start">71 °C</text>
+<path d="M644 250 L1136 250" fill="none" stroke="#E7E2D8" stroke-width="1" stroke-linejoin="round"  />
+<rect x="644" y="272" width="27.2" height="20" rx="10" fill="#FBE9E5" stroke="none" stroke-width="0" />
+<text x="657.6" y="286.5" font-size="12" fill="#B03A24" font-weight="600" text-anchor="middle">C3</text>
+<text x="694" y="280" font-size="14.5" fill="#0E1729" font-weight="600" text-anchor="start">CPU 频率</text>
+<text x="694" y="301" font-size="12.5" fill="#536174" font-weight="400" text-anchor="start">Ryzen 8 核空闲</text>
+<text x="844" y="288" font-size="15" fill="#0E1729" font-weight="400" text-anchor="start">4000 MHz</text>
+<text x="992" y="288" font-size="15.5" fill="#B03A24" font-weight="700" text-anchor="start">1940 MHz</text>
+<path d="M644 318 L1136 318" fill="none" stroke="#E7E2D8" stroke-width="1" stroke-linejoin="round"  />
+<rect x="644" y="340" width="27.2" height="20" rx="10" fill="#FBE9E5" stroke="none" stroke-width="0" />
+<text x="657.6" y="354.5" font-size="12" fill="#B03A24" font-weight="600" text-anchor="middle">C3</text>
+<text x="694" y="348" font-size="14.5" fill="#0E1729" font-weight="600" text-anchor="start">CPU 频率</text>
+<text x="694" y="369" font-size="12.5" fill="#536174" font-weight="400" text-anchor="start">Intel 12 核</text>
+<text x="844" y="356" font-size="15" fill="#0E1729" font-weight="400" text-anchor="start">4000 MHz</text>
+<text x="992" y="356" font-size="15.5" fill="#B03A24" font-weight="700" text-anchor="start">3700 MHz</text>
+<path d="M644 386 L1136 386" fill="none" stroke="#E7E2D8" stroke-width="1" stroke-linejoin="round"  />
+<rect x="644" y="408" width="27.2" height="20" rx="10" fill="#FCF1DA" stroke="none" stroke-width="0" />
+<text x="657.6" y="422.5" font-size="12" fill="#A16207" font-weight="600" text-anchor="middle">C4</text>
+<text x="694" y="416" font-size="14.5" fill="#0E1729" font-weight="600" text-anchor="start">显卡功耗</text>
+<text x="694" y="437" font-size="12.5" fill="#536174" font-weight="400" text-anchor="start">Intel Arc</text>
+<text x="844" y="424" font-size="15" fill="#0E1729" font-weight="400" text-anchor="start">整卡 150 W</text>
+<text x="992" y="424" font-size="15.5" fill="#B03A24" font-weight="700" text-anchor="start">270 W</text>
+<path d="M644 454 L1136 454" fill="none" stroke="#E7E2D8" stroke-width="1" stroke-linejoin="round"  />
+<rect x="644" y="476" width="27.2" height="20" rx="10" fill="#FBE9E5" stroke="none" stroke-width="0" />
+<text x="657.6" y="490.5" font-size="12" fill="#B03A24" font-weight="600" text-anchor="middle">U1</text>
+<text x="694" y="484" font-size="14.5" fill="#0E1729" font-weight="600" text-anchor="start">内存</text>
+<text x="694" y="505" font-size="12.5" fill="#536174" font-weight="400" text-anchor="start">16 GB 的电脑</text>
+<text x="844" y="492" font-size="15" fill="#0E1729" font-weight="400" text-anchor="start">16 GB</text>
+<text x="992" y="492" font-size="15.5" fill="#B03A24" font-weight="700" text-anchor="start">17 GB</text>
+<path d="M644 522 L1136 522" fill="none" stroke="#E7E2D8" stroke-width="1" stroke-linejoin="round"  />
+<rect x="644" y="544" width="27.2" height="20" rx="10" fill="#FBE9E5" stroke="none" stroke-width="0" />
+<text x="657.6" y="558.5" font-size="12" fill="#B03A24" font-weight="600" text-anchor="middle">U2</text>
+<text x="694" y="552" font-size="14.5" fill="#0E1729" font-weight="600" text-anchor="start">总状态</text>
+<text x="694" y="573" font-size="12.5" fill="#536174" font-weight="400" text-anchor="start">45 °C，C 盘 86%</text>
+<text x="844" y="560" font-size="15" fill="#0E1729" font-weight="400" text-anchor="start">不热</text>
+<text x="992" y="560" font-size="15.5" fill="#B03A24" font-weight="700" text-anchor="start">WARM</text>
+</svg>

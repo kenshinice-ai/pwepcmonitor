@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 736" width="1200" height="736" role="img" aria-labelledby="t d" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',sans-serif">
+<title id="t">执行顺序</title><desc id="d">四批，每批能单独发布，下面是要 Lee 定的四件事</desc>
+<defs><marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#536174"/></marker><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B03A24"/></marker><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F6B45"/></marker></defs>
+<rect width="1200" height="736" fill="#FAF8F4"/>
+<text x="40" y="50" font-size="24" fill="#0E1729" font-weight="700" text-anchor="start">执行顺序：四批，每批能单独发布</text>
+<text x="40" y="76" font-size="14" fill="#536174" font-weight="400" text-anchor="start">大小只看改动范围：小 = 一两个文件　中 = 三到五个　大 = 遍及界面</text>
+<rect x="40" y="100" width="265" height="430" rx="14" fill="#fff" stroke="#D9D4CA" stroke-width="1.2" />
+<rect x="40" y="100" width="265" height="8" rx="4" fill="#B03A24" stroke="none" stroke-width="0" />
+<text x="58" y="138" font-size="13" fill="#B03A24" font-weight="700" text-anchor="start">第 1 批</text>
+<text x="287" y="138" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">建议 0.9.1</text>
+<text x="58" y="166" font-size="19" fill="#0E1729" font-weight="700" text-anchor="start">读数说真话</text>
+<text x="58" y="198" font-size="12" fill="#B03A24" font-weight="700" text-anchor="start">C14</text>
+<text x="58" y="217" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">汇总逻辑拆出来，补测试</text>
+<text x="287" y="217" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">中</text>
+<text x="58" y="244" font-size="12" fill="#B03A24" font-weight="700" text-anchor="start">C1 C3 C16</text>
+<text x="58" y="263" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">最高温、频率</text>
+<text x="287" y="263" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<text x="58" y="290" font-size="12" fill="#B03A24" font-weight="700" text-anchor="start">C4 C5</text>
+<text x="58" y="309" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">功耗、主板温度</text>
+<text x="287" y="309" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<text x="58" y="336" font-size="12" fill="#B03A24" font-weight="700" text-anchor="start">C2</text>
+<text x="58" y="355" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">Recheck 真的重查</text>
+<text x="287" y="355" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<text x="58" y="382" font-size="12" fill="#B03A24" font-weight="700" text-anchor="start">U1 U2</text>
+<text x="58" y="401" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">单位、WARM 的依据</text>
+<text x="287" y="401" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<text x="58" y="428" font-size="12" fill="#B03A24" font-weight="700" text-anchor="start">U3</text>
+<text x="58" y="447" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">右键菜单配色和勾</text>
+<text x="287" y="447" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<text x="58" y="474" font-size="12" fill="#B03A24" font-weight="700" text-anchor="start">C13 C15</text>
+<text x="58" y="493" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">许可证、README</text>
+<text x="287" y="493" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<path d="M307 315 L323 315" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#am)"/>
+<rect x="325" y="100" width="265" height="430" rx="14" fill="#fff" stroke="#D9D4CA" stroke-width="1.2" />
+<rect x="325" y="100" width="265" height="8" rx="4" fill="#A16207" stroke="none" stroke-width="0" />
+<text x="343" y="138" font-size="13" fill="#A16207" font-weight="700" text-anchor="start">第 2 批</text>
+<text x="572" y="138" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">建议 0.10</text>
+<text x="343" y="166" font-size="19" fill="#0E1729" font-weight="700" text-anchor="start">窗口和日常</text>
+<text x="343" y="198" font-size="12" fill="#A16207" font-weight="700" text-anchor="start">U5 U6</text>
+<text x="343" y="217" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">整理结果、单击开关</text>
+<text x="572" y="217" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<text x="343" y="244" font-size="12" fill="#A16207" font-weight="700" text-anchor="start">U7 U12</text>
+<text x="343" y="263" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">首次提示、小屏</text>
+<text x="572" y="263" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<text x="343" y="290" font-size="12" fill="#A16207" font-weight="700" text-anchor="start">C7 C10</text>
+<text x="343" y="309" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">采样循环、退出</text>
+<text x="572" y="309" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<text x="343" y="336" font-size="12" fill="#A16207" font-weight="700" text-anchor="start">C6 C11</text>
+<text x="343" y="355" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">网卡、未知电池</text>
+<text x="572" y="355" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<text x="343" y="382" font-size="12" fill="#A16207" font-weight="700" text-anchor="start">C8 C12</text>
+<text x="343" y="401" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">过期标记、留日志</text>
+<text x="572" y="401" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">中</text>
+<text x="343" y="428" font-size="12" fill="#A16207" font-weight="700" text-anchor="start">U11 U13</text>
+<text x="343" y="447" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">风扇、复制诊断</text>
+<text x="572" y="447" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">中</text>
+<text x="343" y="474" font-size="12" fill="#A16207" font-weight="700" text-anchor="start">U4 U15</text>
+<text x="343" y="493" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">权限说明、开机启动</text>
+<text x="572" y="493" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<path d="M592 315 L608 315" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#am)"/>
+<rect x="610" y="100" width="265" height="430" rx="14" fill="#fff" stroke="#D9D4CA" stroke-width="1.2" />
+<rect x="610" y="100" width="265" height="8" rx="4" fill="#2A62B0" stroke="none" stroke-width="0" />
+<text x="628" y="138" font-size="13" fill="#2A62B0" font-weight="700" text-anchor="start">第 3 批</text>
+<text x="857" y="138" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">先量再改</text>
+<text x="628" y="166" font-size="19" fill="#0E1729" font-weight="700" text-anchor="start">省电省内存</text>
+<text x="628" y="198" font-size="12" fill="#2A62B0" font-weight="700" text-anchor="start">量</text>
+<text x="628" y="217" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">记下自身 CPU 和内存</text>
+<text x="857" y="217" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">中</text>
+<text x="628" y="244" font-size="12" fill="#2A62B0" font-weight="700" text-anchor="start">C9</text>
+<text x="628" y="263" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">关掉库的历史记录</text>
+<text x="857" y="263" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<text x="628" y="290" font-size="12" fill="#2A62B0" font-weight="700" text-anchor="start">C9</text>
+<text x="628" y="309" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">磁盘信息放慢读取</text>
+<text x="857" y="309" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<text x="628" y="336" font-size="12" fill="#2A62B0" font-weight="700" text-anchor="start">C9</text>
+<text x="628" y="355" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">面板收起时降频</text>
+<text x="857" y="355" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">中</text>
+<text x="628" y="382" font-size="12" fill="#2A62B0" font-weight="700" text-anchor="start">U14</text>
+<text x="628" y="401" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">进程榜补全</text>
+<text x="857" y="401" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">中</text>
+<text x="628" y="428" font-size="12" fill="#2A62B0" font-weight="700" text-anchor="start">C17 C18</text>
+<text x="628" y="447" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">清死代码、跟上依赖更新</text>
+<text x="857" y="447" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<path d="M877 315 L893 315" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#am)"/>
+<rect x="895" y="100" width="265" height="430" rx="14" fill="#fff" stroke="#D9D4CA" stroke-width="1.2" />
+<rect x="895" y="100" width="265" height="8" rx="4" fill="#1F6B45" stroke="none" stroke-width="0" />
+<text x="913" y="138" font-size="13" fill="#1F6B45" font-weight="700" text-anchor="start">第 4 批</text>
+<text x="1142" y="138" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">等 Lee 定</text>
+<text x="913" y="166" font-size="19" fill="#0E1729" font-weight="700" text-anchor="start">信任和语言</text>
+<text x="913" y="198" font-size="12" fill="#1F6B45" font-weight="700" text-anchor="start">U8</text>
+<text x="913" y="217" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">代码签名</text>
+<text x="1142" y="217" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">中</text>
+<text x="913" y="244" font-size="12" fill="#1F6B45" font-weight="700" text-anchor="start">U9</text>
+<text x="913" y="263" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">版本号、更新入口</text>
+<text x="1142" y="263" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">小</text>
+<text x="913" y="290" font-size="12" fill="#1F6B45" font-weight="700" text-anchor="start">U10</text>
+<text x="913" y="309" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">中文界面</text>
+<text x="1142" y="309" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">大</text>
+<text x="913" y="336" font-size="12" fill="#1F6B45" font-weight="700" text-anchor="start">U16 U17</text>
+<text x="913" y="355" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">无障碍、统一叫法</text>
+<text x="1142" y="355" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">中</text>
+<text x="913" y="382" font-size="12" fill="#1F6B45" font-weight="700" text-anchor="start">U18</text>
+<text x="913" y="401" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">实机截图、中文 README</text>
+<text x="1142" y="401" font-size="12.5" fill="#536174" font-weight="400" text-anchor="end">中</text>
+<rect x="40" y="556" width="1120" height="148" rx="14" fill="#FCF1DA" stroke="none" stroke-width="0" />
+<text x="64" y="588" font-size="16" fill="#A16207" font-weight="700" text-anchor="start">要 Lee 定的</text>
+<text x="64" y="614" font-size="13.5" fill="#0E1729" font-weight="700" text-anchor="start">签名</text>
+<text x="150" y="614" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">SignPath 免费但可能被拒；Azure 要付费，已对澳洲公司开放</text>
+<text x="64" y="638" font-size="13.5" fill="#0E1729" font-weight="700" text-anchor="start">内存整理</text>
+<text x="150" y="638" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">悬浮窗要不要也先弹确认。建议要，两处一样</text>
+<text x="64" y="662" font-size="13.5" fill="#0E1729" font-weight="700" text-anchor="start">WARM</text>
+<text x="150" y="662" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">磁盘和内存还算不算进总状态。建议不算，各自在卡片上提醒</text>
+<text x="64" y="686" font-size="13.5" fill="#0E1729" font-weight="700" text-anchor="start">中文界面</text>
+<text x="150" y="686" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">做不做，放第 4 批还是提前</text>
+</svg>

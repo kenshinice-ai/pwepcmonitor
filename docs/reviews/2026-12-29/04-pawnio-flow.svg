@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-labelledby="t d" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',sans-serif">
+<title id="t">看 CPU 温度的流程，现在和改后</title><desc id="d">现在装完驱动后 Recheck 永远查不到，改后两步走完</desc>
+<defs><marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#536174"/></marker><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B03A24"/></marker><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F6B45"/></marker></defs>
+<rect width="1200" height="700" fill="#FAF8F4"/>
+<text x="40" y="50" font-size="24" fill="#0E1729" font-weight="700" text-anchor="start">想看 CPU 温度：现在会卡住，改后两步走完</text>
+<text x="40" y="76" font-size="14" fill="#536174" font-weight="400" text-anchor="start">C2 和 U4。左右两边都从同一张 THERMALS 卡片开始</text>
+<rect x="40" y="100" width="650" height="570" rx="16" fill="#F7F2EE" stroke="none" stroke-width="0" />
+<text x="64" y="132" font-size="16" fill="#B03A24" font-weight="700" text-anchor="start">现在（0.9.0）</text>
+<rect x="180" y="150" width="300" height="62" rx="12" fill="#fff" stroke="#D9D4CA" stroke-width="1.5" />
+<text x="330.0" y="176" font-size="14.5" fill="#0E1729" font-weight="700" text-anchor="middle">卡片：需要 PawnIO 驱动</text>
+<text x="330.0" y="198" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">按钮：Get PawnIO、Recheck sensors</text>
+<rect x="180" y="248" width="300" height="62" rx="12" fill="#fff" stroke="#D9D4CA" stroke-width="1.5" />
+<text x="330.0" y="274" font-size="14.5" fill="#0E1729" font-weight="700" text-anchor="middle">浏览器下载并安装驱动</text>
+<text x="330.0" y="296" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">通过一次 Windows 权限提示</text>
+<rect x="180" y="346" width="300" height="82" rx="12" fill="#FBE9E5" stroke="#B03A24" stroke-width="1.5" />
+<text x="330.0" y="372" font-size="14.5" fill="#0E1729" font-weight="700" text-anchor="middle">点 Recheck sensors</text>
+<text x="330.0" y="394" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">程序只在启动时查过一次驱动，</text>
+<text x="330.0" y="413" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">运行中不会再查</text>
+<rect x="180" y="470" width="300" height="62" rx="12" fill="#fff" stroke="#D9D4CA" stroke-width="1.5" />
+<text x="330.0" y="496" font-size="14.5" fill="#0E1729" font-weight="700" text-anchor="middle">自己想到退出再打开</text>
+<text x="330.0" y="518" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">界面上没有任何提示</text>
+<rect x="180" y="566" width="300" height="86" rx="12" fill="#fff" stroke="#D9D4CA" stroke-width="1.5" />
+<text x="330.0" y="592" font-size="14.5" fill="#0E1729" font-weight="700" text-anchor="middle">卡片换成：需要管理员权限</text>
+<text x="330.0" y="614" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">以管理员重启后才有温度，</text>
+<text x="330.0" y="633" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">下次登录又回到这一步</text>
+<path d="M330 212 L330 246" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#am)"/>
+<path d="M330 310 L330 344" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#am)"/>
+<path d="M330 428 L330 468" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="5 5" marker-end="url(#am)"/>
+<path d="M330 532 L330 564" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#am)"/>
+<path d="M480 387 L590 387 L590 181 L482 181" fill="none" stroke="#B03A24" stroke-width="2.2" stroke-linejoin="round"  marker-end="url(#ar)"/>
+<text x="604" y="280" font-size="13" fill="#B03A24" font-weight="700" text-anchor="start">还是同一</text>
+<text x="604" y="300" font-size="13" fill="#B03A24" font-weight="700" text-anchor="start">句话，在</text>
+<text x="604" y="320" font-size="13" fill="#B03A24" font-weight="700" text-anchor="start">这里转圈</text>
+<rect x="710" y="100" width="450" height="570" rx="16" fill="#EDF5F0" stroke="none" stroke-width="0" />
+<text x="734" y="132" font-size="16" fill="#1F6B45" font-weight="700" text-anchor="start">改后</text>
+<rect x="785" y="150" width="300" height="82" rx="12" fill="#fff" stroke="#D9D4CA" stroke-width="1.5" />
+<text x="935.0" y="176" font-size="14.5" fill="#0E1729" font-weight="700" text-anchor="middle">卡片一次说清两步</text>
+<text x="935.0" y="198" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">1 装 PawnIO　2 以管理员重启</text>
+<text x="935.0" y="217" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">并说明每次登录要重做第 2 步</text>
+<rect x="785" y="276" width="300" height="82" rx="12" fill="#fff" stroke="#D9D4CA" stroke-width="1.5" />
+<text x="935.0" y="302" font-size="14.5" fill="#0E1729" font-weight="700" text-anchor="middle">先说明，再打开下载页</text>
+<text x="935.0" y="324" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">它是第三方的内核驱动，</text>
+<text x="935.0" y="343" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">可以不装，其他读数不受影响</text>
+<rect x="785" y="402" width="300" height="82" rx="12" fill="#E3F2EA" stroke="#1F6B45" stroke-width="1.5" />
+<text x="935.0" y="428" font-size="14.5" fill="#0E1729" font-weight="700" text-anchor="middle">点 Recheck，当场重新查</text>
+<text x="935.0" y="450" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">每次都重读注册表，查完给一句</text>
+<text x="935.0" y="469" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">结果：找到了，还差第 2 步</text>
+<rect x="785" y="528" width="300" height="62" rx="12" fill="#E3F2EA" stroke="#1F6B45" stroke-width="1.5" />
+<text x="935.0" y="554" font-size="14.5" fill="#0E1729" font-weight="700" text-anchor="middle">Restart with access</text>
+<text x="935.0" y="576" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">CPU 温度出现</text>
+<path d="M935 232 L935 274" fill="none" stroke="#1F6B45" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#ag)"/>
+<path d="M935 358 L935 400" fill="none" stroke="#1F6B45" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#ag)"/>
+<path d="M935 484 L935 526" fill="none" stroke="#1F6B45" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#ag)"/>
+<text x="935" y="630" font-size="12.5" fill="#536174" font-weight="400" text-anchor="middle">不做：自动提权的计划任务，留给 Lee 决定</text>
+</svg>

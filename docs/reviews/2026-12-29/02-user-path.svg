@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 730" width="1200" height="730" role="img" aria-labelledby="t d" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',sans-serif">
+<title id="t">用户路径</title><desc id="d">从下载到卸载的八步，每步的薄弱点和改法</desc>
+<defs><marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#536174"/></marker><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B03A24"/></marker><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F6B45"/></marker></defs>
+<rect width="1200" height="730" fill="#FAF8F4"/>
+<text x="40" y="50" font-size="24" fill="#0E1729" font-weight="700" text-anchor="start">用户路径：从下载到卸载</text>
+<text x="40" y="76" font-size="14" fill="#536174" font-weight="400" text-anchor="start">每格上半是现在会遇到的，下半是方案</text>
+<rect x="40" y="104" width="265" height="282" rx="14" fill="#fff" stroke="#D9D4CA" stroke-width="1.2" />
+<text x="58" y="138" font-size="18" fill="#0E1729" font-weight="700" text-anchor="start">1 下载</text>
+<rect x="58" y="152" width="27.2" height="20" rx="10" fill="#FCF1DA" stroke="none" stroke-width="0" />
+<text x="71.6" y="166.5" font-size="12" fill="#A16207" font-weight="600" text-anchor="middle">U8</text>
+<text x="58" y="204" font-size="15" fill="#A16207" font-weight="700" text-anchor="start">安装包没有签名</text>
+<text x="58" y="232" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">开了 Smart App Control 的</text>
+<text x="58" y="255" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">Windows 11 会直接拦下，</text>
+<text x="58" y="278" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">不能只放行这一个程序。</text>
+<rect x="52" y="306" width="241" height="68" rx="10" fill="#E3F2EA" stroke="none" stroke-width="0" />
+<text x="64" y="328" font-size="12.5" fill="#1F6B45" font-weight="700" text-anchor="start">改成</text>
+<text x="64" y="352" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">选一条签名路线</text>
+<path d="M307 245 L323 245" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#am)"/>
+<rect x="325" y="104" width="265" height="282" rx="14" fill="#fff" stroke="#D9D4CA" stroke-width="1.2" />
+<text x="343" y="138" font-size="18" fill="#0E1729" font-weight="700" text-anchor="start">2 安装</text>
+<rect x="343" y="152" width="33.8" height="20" rx="10" fill="#FCF1DA" stroke="none" stroke-width="0" />
+<text x="359.9" y="166.5" font-size="12" fill="#A16207" font-weight="600" text-anchor="middle">U10</text>
+<text x="343" y="204" font-size="15" fill="#A16207" font-weight="700" text-anchor="start">安装、升级、卸载都顺</text>
+<text x="343" y="232" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">自动测试 28 项全过。</text>
+<text x="343" y="255" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">安装界面有没有中文没核实，</text>
+<text x="343" y="278" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">脚本缺文件时不会报错。</text>
+<rect x="337" y="306" width="241" height="68" rx="10" fill="#E3F2EA" stroke="none" stroke-width="0" />
+<text x="349" y="328" font-size="12.5" fill="#1F6B45" font-weight="700" text-anchor="start">改成</text>
+<text x="349" y="352" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">缺中文就让打包失败</text>
+<path d="M592 245 L608 245" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#am)"/>
+<rect x="610" y="104" width="265" height="282" rx="14" fill="#fff" stroke="#D9D4CA" stroke-width="1.2" />
+<text x="628" y="138" font-size="18" fill="#0E1729" font-weight="700" text-anchor="start">3 第一次打开</text>
+<rect x="628" y="152" width="27.2" height="20" rx="10" fill="#FCF1DA" stroke="none" stroke-width="0" />
+<text x="641.6" y="166.5" font-size="12" fill="#A16207" font-weight="600" text-anchor="middle">U7</text>
+<text x="628" y="204" font-size="15" fill="#A16207" font-weight="700" text-anchor="start">主面板点别处就消失</text>
+<text x="628" y="232" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">没有一句话说它在右下角，</text>
+<text x="628" y="255" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">容易以为程序退出了。</text>
+<rect x="622" y="306" width="241" height="68" rx="10" fill="#E3F2EA" stroke="none" stroke-width="0" />
+<text x="634" y="328" font-size="12.5" fill="#1F6B45" font-weight="700" text-anchor="start">改成</text>
+<text x="634" y="352" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">第一次收起时提示一次</text>
+<path d="M877 245 L893 245" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#am)"/>
+<rect x="895" y="104" width="265" height="282" rx="14" fill="#fff" stroke="#B03A24" stroke-width="1.8" />
+<text x="913" y="138" font-size="18" fill="#0E1729" font-weight="700" text-anchor="start">4 看读数</text>
+<rect x="913" y="152" width="66.8" height="20" rx="10" fill="#FBE9E5" stroke="none" stroke-width="0" />
+<text x="946.4" y="166.5" font-size="12" fill="#B03A24" font-weight="600" text-anchor="middle">U1 U2 C1</text>
+<text x="913" y="204" font-size="15" fill="#B03A24" font-weight="700" text-anchor="start">16 GB 内存写成 17 GB</text>
+<text x="913" y="232" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">C 盘用到 85% 就显示 WARM，</text>
+<text x="913" y="255" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">Intel 空闲时最高温虚高。</text>
+<rect x="907" y="306" width="241" height="68" rx="10" fill="#E3F2EA" stroke="none" stroke-width="0" />
+<text x="919" y="328" font-size="12.5" fill="#1F6B45" font-weight="700" text-anchor="start">改成</text>
+<text x="919" y="352" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">单位、判断、取数三处改正</text>
+<rect x="40" y="410" width="265" height="282" rx="14" fill="#fff" stroke="#B03A24" stroke-width="1.8" />
+<text x="58" y="444" font-size="18" fill="#0E1729" font-weight="700" text-anchor="start">5 想看 CPU 温度</text>
+<rect x="58" y="458" width="47.0" height="20" rx="10" fill="#FBE9E5" stroke="none" stroke-width="0" />
+<text x="81.5" y="472.5" font-size="12" fill="#B03A24" font-weight="600" text-anchor="middle">C2 U4</text>
+<text x="58" y="510" font-size="15" fill="#B03A24" font-weight="700" text-anchor="start">装完驱动点 Recheck 没反应</text>
+<text x="58" y="538" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">要先装驱动，再重开，再给</text>
+<text x="58" y="561" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">管理员权限，每次登录重来。</text>
+<rect x="52" y="612" width="241" height="68" rx="10" fill="#E3F2EA" stroke="none" stroke-width="0" />
+<text x="64" y="634" font-size="12.5" fill="#1F6B45" font-weight="700" text-anchor="start">改成</text>
+<text x="64" y="658" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">一次说清两步，真的重查</text>
+<path d="M307 551 L323 551" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#am)"/>
+<rect x="325" y="410" width="265" height="282" rx="14" fill="#fff" stroke="#B03A24" stroke-width="1.8" />
+<text x="343" y="444" font-size="18" fill="#0E1729" font-weight="700" text-anchor="start">6 每天用</text>
+<rect x="343" y="458" width="47.0" height="20" rx="10" fill="#FBE9E5" stroke="none" stroke-width="0" />
+<text x="366.5" y="472.5" font-size="12" fill="#B03A24" font-weight="600" text-anchor="middle">U3 U6</text>
+<text x="343" y="510" font-size="15" fill="#B03A24" font-weight="700" text-anchor="start">右键菜单深底黑字</text>
+<text x="343" y="538" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">对比度只有 1.32。图标点</text>
+<text x="343" y="561" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">第二下关不掉主面板。</text>
+<rect x="337" y="612" width="241" height="68" rx="10" fill="#E3F2EA" stroke="none" stroke-width="0" />
+<text x="349" y="634" font-size="12.5" fill="#1F6B45" font-weight="700" text-anchor="start">改成</text>
+<text x="349" y="658" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">菜单配色，单击能开能关</text>
+<path d="M592 551 L608 551" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#am)"/>
+<rect x="610" y="410" width="265" height="282" rx="14" fill="#fff" stroke="#D9D4CA" stroke-width="1.2" />
+<text x="628" y="444" font-size="18" fill="#0E1729" font-weight="700" text-anchor="start">7 出问题时</text>
+<rect x="628" y="458" width="33.8" height="20" rx="10" fill="#FCF1DA" stroke="none" stroke-width="0" />
+<text x="644.9" y="472.5" font-size="12" fill="#A16207" font-weight="600" text-anchor="middle">U13</text>
+<text x="628" y="510" font-size="15" fill="#A16207" font-weight="700" text-anchor="start">诊断列表不能复制</text>
+<text x="628" y="538" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">SSD 温度明明读到了，却写</text>
+<text x="628" y="561" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">「没有可读通道」。</text>
+<rect x="622" y="612" width="241" height="68" rx="10" fill="#E3F2EA" stroke="none" stroke-width="0" />
+<text x="634" y="634" font-size="12.5" fill="#1F6B45" font-weight="700" text-anchor="start">改成</text>
+<text x="634" y="658" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">加「复制诊断」</text>
+<path d="M877 551 L893 551" fill="none" stroke="#536174" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#am)"/>
+<rect x="895" y="410" width="265" height="282" rx="14" fill="#fff" stroke="#D9D4CA" stroke-width="1.2" />
+<text x="913" y="444" font-size="18" fill="#0E1729" font-weight="700" text-anchor="start">8 更新和卸载</text>
+<rect x="913" y="458" width="27.2" height="20" rx="10" fill="#FCF1DA" stroke="none" stroke-width="0" />
+<text x="926.6" y="472.5" font-size="12" fill="#A16207" font-weight="600" text-anchor="middle">U9</text>
+<text x="913" y="510" font-size="15" fill="#A16207" font-weight="700" text-anchor="start">看不到自己是哪一版</text>
+<text x="913" y="538" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">没有任何更新提示，只能</text>
+<text x="913" y="561" font-size="13.5" fill="#0E1729" font-weight="400" text-anchor="start">自己去 GitHub 看。</text>
+<rect x="907" y="612" width="241" height="68" rx="10" fill="#E3F2EA" stroke="none" stroke-width="0" />
+<text x="919" y="634" font-size="12.5" fill="#1F6B45" font-weight="700" text-anchor="start">改成</text>
+<text x="919" y="658" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">菜单里加版本号和链接</text>
+</svg>

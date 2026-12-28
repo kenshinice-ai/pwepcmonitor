@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" role="img" aria-labelledby="t d" font-family="'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','WenQuanYi Zen Hei',sans-serif">
+<title id="t">主面板前后对比</title><desc id="d">同一台电脑，左边是 0.9.0 会显示的，右边是方案</desc>
+<defs><marker id="am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#536174"/></marker><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B03A24"/></marker><marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F6B45"/></marker></defs>
+<rect width="1200" height="900" fill="#FAF8F4"/>
+<text x="40" y="50" font-size="24" fill="#0E1729" font-weight="700" text-anchor="start">主面板：同一台电脑，改前和改后</text>
+<text x="40" y="76" font-size="14" fill="#536174" font-weight="400" text-anchor="start">示意图，不是截图。假设：Ryzen 8 核空闲、16 GB 内存、C 盘用了 88%、一块主板六个风扇接口</text>
+<rect x="40" y="110" width="420" height="730" rx="16" fill="#0E1729" stroke="#2A3A54" stroke-width="1.2" />
+<text x="64" y="146" font-size="18" fill="#F7F5F2" font-weight="600" text-anchor="start">PWE PC MONITOR</text>
+<text x="64" y="167" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">STUDIO-PC · 17 GB · up 2h 10m</text>
+<rect x="358" y="136" width="80" height="26" rx="13" fill="#4A3A1C" stroke="none" stroke-width="0" />
+<text x="398" y="154" font-size="12" fill="#F5B335" font-weight="600" text-anchor="middle">● WARM</text>
+<rect x="60" y="188" width="380" height="112" rx="11" fill="#152239" stroke="#2A3A54" stroke-width="1.2" />
+<text x="76" y="213" font-size="11.5" fill="#ABB7C9" font-weight="600" text-anchor="start">CPU</text>
+<text x="76" y="250" font-size="28" fill="#F7F5F2" font-weight="600" text-anchor="start">6%</text>
+<text x="76" y="276" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">1.94 GHz · 55°</text>
+<text x="200" y="213" font-size="11.5" fill="#ABB7C9" font-weight="600" text-anchor="start">GPU</text>
+<text x="200" y="250" font-size="28" fill="#F7F5F2" font-weight="600" text-anchor="start">2%</text>
+<text x="200" y="276" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">210 MHz · 54°</text>
+<text x="330" y="213" font-size="11.5" fill="#ABB7C9" font-weight="600" text-anchor="start">POWER</text>
+<text x="330" y="250" font-size="28" fill="#F7F5F2" font-weight="600" text-anchor="start">20 W</text>
+<text x="330" y="276" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">CPU 20</text>
+<rect x="60" y="314" width="380" height="130" rx="11" fill="#152239" stroke="#2A3A54" stroke-width="1.2" />
+<text x="76" y="339" font-size="11.5" fill="#ABB7C9" font-weight="600" text-anchor="start">MEMORY</text>
+<text x="76" y="370" font-size="20" fill="#F7F5F2" font-weight="600" text-anchor="start">6.4 GB</text>
+<text x="156" y="370" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">of 17.2 GB</text>
+<rect x="76" y="384" width="348" height="6" rx="3" fill="#2C3A51" stroke="none" stroke-width="0" />
+<rect x="76" y="384" width="130" height="6" rx="3" fill="#F5B335" stroke="none" stroke-width="0" />
+<text x="76" y="418" font-size="12.5" fill="#F5B335" font-weight="400" text-anchor="start">Optimize memory</text>
+<rect x="60" y="458" width="380" height="118" rx="11" fill="#152239" stroke="#2A3A54" stroke-width="1.2" />
+<text x="76" y="483" font-size="11.5" fill="#ABB7C9" font-weight="600" text-anchor="start">STORAGE</text>
+<text x="76" y="512" font-size="18" fill="#F7F5F2" font-weight="600" text-anchor="start">450.0 GB</text>
+<text x="168" y="512" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">of 512 GB</text>
+<rect x="76" y="548" width="348" height="6" rx="3" fill="#2C3A51" stroke="none" stroke-width="0" />
+<rect x="76" y="548" width="306" height="6" rx="3" fill="#F5B335" stroke="none" stroke-width="0" />
+<rect x="60" y="590" width="380" height="170" rx="11" fill="#152239" stroke="#2A3A54" stroke-width="1.2" />
+<text x="76" y="615" font-size="11.5" fill="#ABB7C9" font-weight="600" text-anchor="start">FANS</text>
+<text x="76" y="641" font-size="13" fill="#ABB7C9" font-weight="400" text-anchor="start">Nuvoton NCT6…</text>
+<text x="424" y="641" font-size="13" fill="#F7F5F2" font-weight="600" text-anchor="end">0 rpm</text>
+<text x="76" y="665" font-size="13" fill="#ABB7C9" font-weight="400" text-anchor="start">Nuvoton NCT6…</text>
+<text x="424" y="665" font-size="13" fill="#F7F5F2" font-weight="600" text-anchor="end">0 rpm</text>
+<text x="76" y="689" font-size="13" fill="#ABB7C9" font-weight="400" text-anchor="start">Nuvoton NCT6…</text>
+<text x="424" y="689" font-size="13" fill="#F7F5F2" font-weight="600" text-anchor="end">810 rpm</text>
+<text x="76" y="713" font-size="13" fill="#ABB7C9" font-weight="400" text-anchor="start">Nuvoton NCT6…</text>
+<text x="424" y="713" font-size="13" fill="#F7F5F2" font-weight="600" text-anchor="end">1120 rpm</text>
+<text x="76" y="737" font-size="13" fill="#ABB7C9" font-weight="400" text-anchor="start">Nuvoton NCT6…</text>
+<text x="424" y="737" font-size="13" fill="#F7F5F2" font-weight="600" text-anchor="end">0 rpm</text>
+<text x="64" y="806" font-size="12" fill="#ABB7C9" font-weight="400" text-anchor="start">EVERY  1s  2s  3s  5s</text>
+<text x="436" y="806" font-size="12" fill="#ABB7C9" font-weight="400" text-anchor="end">Settings</text>
+<rect x="740" y="110" width="420" height="730" rx="16" fill="#0E1729" stroke="#2A3A54" stroke-width="1.2" />
+<text x="764" y="146" font-size="18" fill="#F7F5F2" font-weight="600" text-anchor="start">PWE PC MONITOR</text>
+<text x="764" y="167" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">STUDIO-PC · 16 GB · up 2h 10m</text>
+<rect x="1058" y="136" width="80" height="26" rx="13" fill="#2C3A51" stroke="none" stroke-width="0" />
+<text x="1098" y="154" font-size="12" fill="#F7F5F2" font-weight="600" text-anchor="middle">● CALM</text>
+<rect x="760" y="188" width="380" height="112" rx="11" fill="#152239" stroke="#2A3A54" stroke-width="1.2" />
+<text x="776" y="213" font-size="11.5" fill="#ABB7C9" font-weight="600" text-anchor="start">CPU</text>
+<text x="776" y="250" font-size="28" fill="#F7F5F2" font-weight="600" text-anchor="start">6%</text>
+<text x="776" y="276" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">4.00 GHz · 55°</text>
+<text x="900" y="213" font-size="11.5" fill="#ABB7C9" font-weight="600" text-anchor="start">GPU</text>
+<text x="900" y="250" font-size="28" fill="#F7F5F2" font-weight="600" text-anchor="start">2%</text>
+<text x="900" y="276" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">210 MHz · 54°</text>
+<text x="1030" y="213" font-size="11.5" fill="#ABB7C9" font-weight="600" text-anchor="start">POWER</text>
+<text x="1030" y="250" font-size="28" fill="#F7F5F2" font-weight="600" text-anchor="start">20 W</text>
+<text x="1030" y="276" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">CPU 20</text>
+<rect x="760" y="314" width="380" height="130" rx="11" fill="#152239" stroke="#2A3A54" stroke-width="1.2" />
+<text x="776" y="339" font-size="11.5" fill="#ABB7C9" font-weight="600" text-anchor="start">MEMORY</text>
+<text x="776" y="370" font-size="20" fill="#F7F5F2" font-weight="600" text-anchor="start">6.0 GB</text>
+<text x="856" y="370" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">of 16.0 GB</text>
+<rect x="776" y="384" width="348" height="6" rx="3" fill="#2C3A51" stroke="none" stroke-width="0" />
+<rect x="776" y="384" width="130" height="6" rx="3" fill="#F5B335" stroke="none" stroke-width="0" />
+<text x="776" y="418" font-size="12.5" fill="#F5B335" font-weight="400" text-anchor="start">Optimize memory</text>
+<rect x="760" y="458" width="380" height="118" rx="11" fill="#152239" stroke="#2A3A54" stroke-width="1.2" />
+<text x="776" y="483" font-size="11.5" fill="#ABB7C9" font-weight="600" text-anchor="start">STORAGE</text>
+<text x="776" y="512" font-size="18" fill="#F5B335" font-weight="600" text-anchor="start">C: · 88% used</text>
+<text x="776" y="534" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">58 GB free of 477 GB</text>
+<rect x="776" y="548" width="348" height="6" rx="3" fill="#2C3A51" stroke="none" stroke-width="0" />
+<rect x="776" y="548" width="306" height="6" rx="3" fill="#F5B335" stroke="none" stroke-width="0" />
+<rect x="760" y="590" width="380" height="170" rx="11" fill="#152239" stroke="#2A3A54" stroke-width="1.2" />
+<text x="776" y="615" font-size="11.5" fill="#ABB7C9" font-weight="600" text-anchor="start">FANS</text>
+<text x="776" y="641" font-size="13" fill="#ABB7C9" font-weight="400" text-anchor="start">CPU Fan</text>
+<text x="1124" y="641" font-size="13" fill="#F7F5F2" font-weight="600" text-anchor="end">1120 rpm</text>
+<text x="776" y="665" font-size="13" fill="#ABB7C9" font-weight="400" text-anchor="start">Chassis Fan #3</text>
+<text x="1124" y="665" font-size="13" fill="#F7F5F2" font-weight="600" text-anchor="end">810 rpm</text>
+<text x="776" y="695" font-size="12.5" fill="#ABB7C9" font-weight="400" text-anchor="start">4 unused headers hidden</text>
+<text x="764" y="806" font-size="12" fill="#ABB7C9" font-weight="400" text-anchor="start">EVERY  1s  2s  3s  5s</text>
+<text x="1136" y="806" font-size="12" fill="#ABB7C9" font-weight="400" text-anchor="end">Settings</text>
+<text x="250" y="872" font-size="16" fill="#B03A24" font-weight="700" text-anchor="middle">改前（0.9.0）</text>
+<text x="950" y="872" font-size="16" fill="#1F6B45" font-weight="700" text-anchor="middle">改后</text>
+<rect x="480" y="135" width="27.2" height="20" rx="10" fill="#FBE9E5" stroke="none" stroke-width="0" />
+<text x="493.6" y="149.5" font-size="12" fill="#B03A24" font-weight="600" text-anchor="middle">U2</text>
+<text x="480" y="176" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">磁盘快满不再叫 WARM，</text>
+<text x="480" y="197" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">提醒放回磁盘卡片</text>
+<path d="M700 145 L732 145" fill="none" stroke="#1F6B45" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#ag)"/>
+<rect x="480" y="247" width="27.2" height="20" rx="10" fill="#FBE9E5" stroke="none" stroke-width="0" />
+<text x="493.6" y="261.5" font-size="12" fill="#B03A24" font-weight="600" text-anchor="middle">C3</text>
+<text x="480" y="288" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">频率只算真正的核心</text>
+<path d="M700 257 L732 257" fill="none" stroke="#1F6B45" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#ag)"/>
+<rect x="480" y="345" width="27.2" height="20" rx="10" fill="#FBE9E5" stroke="none" stroke-width="0" />
+<text x="493.6" y="359.5" font-size="12" fill="#B03A24" font-weight="600" text-anchor="middle">U1</text>
+<text x="480" y="386" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">和任务管理器用同一种 GB</text>
+<path d="M700 355 L732 355" fill="none" stroke="#1F6B45" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#ag)"/>
+<rect x="480" y="493" width="27.2" height="20" rx="10" fill="#FBE9E5" stroke="none" stroke-width="0" />
+<text x="493.6" y="507.5" font-size="12" fill="#B03A24" font-weight="600" text-anchor="middle">U2</text>
+<text x="480" y="534" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">直接写百分比和剩余</text>
+<path d="M700 503 L732 503" fill="none" stroke="#1F6B45" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#ag)"/>
+<rect x="480" y="645" width="33.8" height="20" rx="10" fill="#FCF1DA" stroke="none" stroke-width="0" />
+<text x="496.9" y="659.5" font-size="12" fill="#A16207" font-weight="600" text-anchor="middle">U11</text>
+<text x="480" y="686" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">去掉芯片名前缀，</text>
+<text x="480" y="707" font-size="14" fill="#0E1729" font-weight="400" text-anchor="start">没接的接口收起</text>
+<path d="M700 655 L732 655" fill="none" stroke="#1F6B45" stroke-width="1.6" stroke-linejoin="round"  marker-end="url(#ag)"/>
+</svg>

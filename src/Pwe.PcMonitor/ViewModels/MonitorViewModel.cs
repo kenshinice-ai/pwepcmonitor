@@ -96,8 +96,8 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     private bool CpuTemperatureMissing => HasCurrentSample && !HasCpuAverageTemperature && !HasCpuMaxTemperature;
     public bool NeedsElevation => CpuTemperatureMissing && Snapshot.TemperatureStatus.Contains("administrator access", StringComparison.OrdinalIgnoreCase);
     public bool NeedsPawnIo => CpuTemperatureMissing && Snapshot.TemperatureStatus.Contains("PawnIO", StringComparison.OrdinalIgnoreCase);
-    public string CpuTemperatureHint => NeedsElevation ? "CPU temperature needs administrator access."
-        : NeedsPawnIo ? "CPU temperature needs the optional PawnIO driver."
+    public string CpuTemperatureHint => NeedsElevation ? "CPU temperature: one step left. Restart with access. Windows asks each time, so do this again after you sign in."
+        : NeedsPawnIo ? "CPU temperature takes two steps. First install PawnIO, a free Windows driver from another maker. Then restart with access, once after each sign-in."
         : string.Empty;
     public bool HasCpuTemperatureHint => NeedsElevation || NeedsPawnIo;
     public bool HasThermalCard => HasThermalReadings || HasCpuTemperatureHint || HasRecheckStatus;

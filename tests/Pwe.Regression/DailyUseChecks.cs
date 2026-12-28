@@ -11,6 +11,7 @@ internal static class DailyUseChecks
         Network(check);
         Battery(check);
         Age(check);
+        Popover(check);
     }
 
     // C7: whatever the file holds, the monitor starts and keeps sampling.
@@ -77,5 +78,18 @@ internal static class DailyUseChecks
         check(!SampleAge.IsStale(at, at.AddSeconds(14), 5) && SampleAge.IsStale(at, at.AddSeconds(16), 5), "At a five-second pace it takes three missed readings");
         check(!SampleAge.IsStale(null, at, 1), "Before the first reading nothing is old");
         check(SampleAge.Text(at, at.AddSeconds(14)) == "14 s" && SampleAge.Text(at, at.AddMinutes(7)) == "7 min", "The age reads as seconds, then minutes");
+    }
+
+    // U12: 1080p at 100% to 200%, with a 48-unit taskbar.
+    private static void Popover(Action<bool, string> check)
+    {
+        foreach (var scale in new[] { 1, 1.25, 1.5, 1.75, 2 })
+        {
+            var area = new PixelRect(0, 0, 1920, 1080 - (int)(48 * scale));
+            var place = PopoverRules.Place(area, scale);
+            check(place.Top >= 0 && place.Top + place.Height <= area.Height && place.Left + place.Width <= area.Width, $"The whole dashboard is on a 1080p screen at {scale:0%}");
+        }
+        check(PopoverRules.Place(new PixelRect(0, 0, 2560, 1392), 1) == new PixelRect(2127, 519, 420, 860), "A large screen keeps the full height");
+        check(PopoverRules.Place(new PixelRect(-1920, 0, 1920, 1040), 1).Left == -433, "It opens on the screen to the left when that is where the icon is");
     }
 }

@@ -17,6 +17,7 @@
     <Compile Include="../../src/Pwe.PcMonitor/Services/SensorSummary.cs" Link="SensorSummary.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Models/AppSettings.cs" Link="AppSettings.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/AdapterChoice.cs" Link="AdapterChoice.cs" />
+    <Compile Include="../../src/Pwe.PcMonitor/Services/PopoverRules.cs" Link="PopoverRules.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/SampleAge.cs" Link="SampleAge.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/BatteryStatus.cs" Link="BatteryStatus.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/AppSettingsService.cs" Link="AppSettingsService.cs" />

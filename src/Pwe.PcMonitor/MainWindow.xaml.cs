@@ -1,7 +1,10 @@
 using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
+using Forms = System.Windows.Forms;
 using Pwe.PcMonitor.Models;
 using Pwe.PcMonitor.Services;
 using Pwe.PcMonitor.ViewModels;
@@ -23,16 +26,42 @@ public partial class MainWindow : Window
         IsVisibleChanged += (_, e) => { if (e.NewValue is false) _viewModel.DashboardClosed(); };
     }
 
-    public void ShowNearTray()
+    /// <param name="screen">Where the person clicked the icon. Without it, the main screen.</param>
+    public void ShowNearTray(Forms.Screen? screen = null)
     {
-        var workArea = SystemParameters.WorkArea;
-        Height = Math.Min(860, Math.Max(620, workArea.Height - 26));
-        Left = workArea.Right - Width - 13;
-        Top = workArea.Bottom - Height - 13;
+        var workArea = (screen ?? Forms.Screen.PrimaryScreen ?? Forms.Screen.AllScreens[0]).WorkingArea;
+        Place(workArea);
         if (!IsVisible) Show();
         WindowState = WindowState.Normal;
+        Place(workArea);
         Activate();
     }
+
+    // Screen pixels, as in FloatingWindow: a WPF unit differs between monitors with different scaling.
+    private void Place(System.Drawing.Rectangle workArea)
+    {
+        var handle = new WindowInteropHelper(this).EnsureHandle();
+        var monitor = MonitorFromPoint(new NativePoint { X = workArea.Left + workArea.Width / 2, Y = workArea.Top + workArea.Height / 2 }, 2);
+        var scale = GetDpiForMonitor(monitor, 0, out var dpi, out _) == 0 ? dpi / 96d : 1;
+        var target = PopoverRules.Place(new PixelRect(workArea.Left, workArea.Top, workArea.Width, workArea.Height), scale);
+        const uint noOrderNoActivate = 0x0004 | 0x0010;
+        // Moving to a monitor with another scale makes Windows suggest a new size, so size it once it is there.
+        SetWindowPos(handle, IntPtr.Zero, target.Left, target.Top, target.Width, target.Height, noOrderNoActivate);
+        SetWindowPos(handle, IntPtr.Zero, target.Left, target.Top, target.Width, target.Height, noOrderNoActivate);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct NativePoint { public int X, Y; }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromPoint(NativePoint point, uint fallback);
+
+    [DllImport("shcore.dll")]
+    private static extern int GetDpiForMonitor(IntPtr monitor, int kind, out uint x, out uint y);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
 
     public void AllowClose() => _allowClose = true;
 

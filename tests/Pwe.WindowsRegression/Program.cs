@@ -112,6 +112,13 @@ internal static class Program
         reopened.Close();
         widget.HideWidget();
 
+        var dashboard = new MainWindow(vm);
+        dashboard.ShowNearTray();
+        var screen = System.Windows.Forms.Screen.PrimaryScreen!.WorkingArea;
+        Check(screen.Contains(Bounds(dashboard)), $"The whole dashboard is on the screen ({Bounds(dashboard)} in {screen})");
+        dashboard.AllowClose();
+        dashboard.Close();
+
         ThemeManager.StartFollowingSystem();
         ThemeManager.StartFollowingSystem();
         ThemeManager.StopFollowingSystem();

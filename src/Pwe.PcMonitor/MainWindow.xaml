@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:Pwe.PcMonitor.Controls"
         Title="PWE PC MONITOR"
-        Width="420" Height="860" MinWidth="390" MinHeight="620"
+        Width="420" Height="860" MinWidth="390" MinHeight="320"
         WindowStyle="None" ResizeMode="CanResizeWithGrip"
         AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" Topmost="True"

@@ -354,7 +354,8 @@ public partial class App : System.Windows.Application
     private void ToggleWindow()
     {
         if (_exiting) return;
-        if (_window?.IsVisible == true) _window.Hide(); else ShowWindow();
+        if (_window?.IsVisible == true) _window.Hide();
+        else _window?.ShowNearTray(Forms.Screen.FromPoint(Forms.Cursor.Position));
     }
 
     private void ShowWindow()

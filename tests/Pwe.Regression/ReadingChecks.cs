@@ -14,6 +14,7 @@ internal static class ReadingChecks
         ProcessorClock(check);
         CoreClocks(check);
         GraphicsPower(check);
+        BoardTemperatures(check);
     }
 
     private static HardwareMetrics Read(params HardwareDevice[] devices) => SensorSummary.Summarize(devices);
@@ -130,5 +131,22 @@ internal static class ReadingChecks
         check(Read(arc, nvidia).GpuPowerWatts == 230, "Two cards still add up");
         var reversed = arc with { Channels = arc.Channels.Reverse().ToArray() };
         check(Read(reversed).GpuPowerWatts == 150, "The order of the channels does not matter");
+    }
+
+    // C5: a header with nothing on it can read anything.
+    private static void BoardTemperatures(Action<bool, string> check)
+    {
+        var board = Device("SuperIO", "Nuvoton NCT6798D",
+            new("Temperature", "CPU Package", 40), new("Temperature", "CPU", 41), new("Temperature", "Motherboard", 36),
+            new("Temperature", "Auxiliary", 112), new("Temperature", "PCH", 52));
+        var read = Read(Intel(45), board);
+        var health = new SystemSnapshot { CpuTemperatureMax = read.CpuTemperatureMax, MotherboardTemperature = read.MotherboardTemperature }.OverallHealth;
+        check(health == HealthState.Calm, $"An empty header at 112 °C does not make the PC {health}");
+        check(read.CpuTemperatureMax == 45, "The board's sensors stay out of the processor's");
+        check(read.MotherboardTemperature == 36, $"The board card shows the board, {read.MotherboardTemperature} °C");
+        check(Read(Device("Cpu", "No sensor"), board).CpuTemperature == 40, "Without its own sensor the processor falls back to the board's");
+        check(read.Sensors.Any(item => item.Value == 112), "The odd reading stays in All Sensors");
+        var plain = Device("SuperIO", "ITE IT8688E", new("Temperature", "Temperature #1", 30), new("Temperature", "Temperature #2", 34), new("Temperature", "Temperature #3", 110));
+        check(Read(plain).MotherboardTemperature == 34, "Unnamed board sensors use the middle one");
     }
 }

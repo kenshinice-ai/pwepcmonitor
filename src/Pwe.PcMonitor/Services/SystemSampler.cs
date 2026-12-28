@@ -57,7 +57,6 @@ public sealed class SystemSampler : IDisposable
                 // LHM physical disks are not reliably mapped to the system volume.
                 // Keep their readings in diagnostics rather than mix device identities.
                 MotherboardTemperature = hardware.MotherboardTemperature,
-                MotherboardTemperatureMax = hardware.MotherboardTemperatureMax,
                 NetworkName = basic.NetworkName,
                 IpAddress = basic.IpAddress,
                 NetworkDownBytesPerSecond = basic.NetworkDown,

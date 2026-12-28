@@ -26,7 +26,6 @@ internal sealed record HardwareMetrics
     public bool GpuVendorRecognized { get; init; }
     public double? GpuPowerWatts { get; init; }
     public double? MotherboardTemperature { get; init; }
-    public double? MotherboardTemperatureMax { get; init; }
     public string TemperatureStatus { get; init; } = "Temperature channels unavailable";
     public IReadOnlyList<CoreReading> Cores { get; init; } = [];
     public IReadOnlyList<FanReading> Fans { get; init; } = [];
@@ -45,6 +44,7 @@ internal static class SensorSummary
         var fans = new Dictionary<string, FanReading>(StringComparer.OrdinalIgnoreCase);
         var cores = new List<CoreReading>();
         var cpuTemps = new List<double>();
+        var boardCpuTemps = new List<double>();
         var cpuClocks = new List<double>();
         var cpuPowers = new List<double>();
         var gpuTemperatureReadings = new List<GpuTemperatureReading>();
@@ -52,7 +52,7 @@ internal static class SensorSummary
         var gpuPowers = new List<double>();
         var gpuLoads = new List<double>();
         var gpuClocks = new List<double>();
-        var motherboardTemps = new List<double>();
+        var motherboardTemps = new List<(string Name, double Value)>();
         double? cpuTotal = null;
         string? processorName = null;
         string? gpuName = null;
@@ -61,7 +61,6 @@ internal static class SensorSummary
         {
             var isCpu = IsCpu(device);
             var isGpu = IsGpu(device);
-            var isMotherboard = IsMotherboard(device);
             if (isGpu && CardPower(device) is double cardPower) gpuPowers.Add(cardPower);
             var vendor = isGpu ? GpuTemperatureProvider.Detect(device.Type, device.Name) : GpuVendor.Unknown;
             if (isCpu) processorName ??= device.Name;
@@ -95,10 +94,11 @@ internal static class SensorSummary
                 else if (type == "Temperature")
                 {
                     // "Distance to TjMax" counts down to the limit: the cooler the core, the higher it reads.
-                    if ((isCpu && !Has(name, "Distance to TjMax")) || IsCpuTemperatureSensor(device, name)) cpuTemps.Add(value);
+                    if (isCpu && !Has(name, "Distance to TjMax")) cpuTemps.Add(value);
+                    else if (IsCpuTemperatureSensor(device, name)) boardCpuTemps.Add(value);
+                    else if (IsMotherboard(device)) motherboardTemps.Add((name, value));
                     if (isGpu || GpuTemperatureProvider.IsTemperatureSensor(device.Type, device.Name, name))
                         gpuTemperatureReadings.Add(new(vendor, device.Name, name, value, device.Id));
-                    if (isMotherboard) motherboardTemps.Add(value);
                 }
                 else if (isCpu && type == "Clock" && value > 0 && IsCoreClock(name))
                 {
@@ -129,6 +129,11 @@ internal static class SensorSummary
         if (cores.Count == 0 && cpuTotal is not null)
             cores.Add(new CoreReading("CPU", cpuTotal.Value, Average(cpuClocks)));
 
+        // The board has a view of the processor too, often a socket or an empty header. It only counts
+        // when the processor has no sensor of its own.
+        var hasOwnTemperature = cpuTemps.Count > 0;
+        if (!hasOwnTemperature) cpuTemps = boardCpuTemps;
+
         var gpuTemperature = GpuTemperatureProvider.Resolve(gpuTemperatureReadings, gpuVendors);
         var gpuCount = devices.Count(IsGpu);
         return new HardwareMetrics
@@ -137,7 +142,7 @@ internal static class SensorSummary
             GpuName = gpuCount > 1 ? $"{gpuCount} GPUs · aggregate" : gpuName,
             CpuUsage = cpuTotal,
             CpuClockMhz = Average(cpuClocks),
-            CpuTemperature = PackageTemperature(devices) ?? Average(cpuTemps),
+            CpuTemperature = PackageTemperature(hasOwnTemperature ? devices.Where(IsCpu) : devices) ?? Average(cpuTemps),
             CpuTemperatureMax = Max(cpuTemps),
             CpuPowerWatts = SumOrNull(cpuPowers),
             GpuUsage = Max(gpuLoads),
@@ -149,8 +154,7 @@ internal static class SensorSummary
             GpuProvider = gpuTemperature.Source,
             GpuVendorRecognized = gpuTemperature.HasRecognizedVendor,
             GpuPowerWatts = SumOrNull(gpuPowers),
-            MotherboardTemperature = Average(motherboardTemps),
-            MotherboardTemperatureMax = Max(motherboardTemps),
+            MotherboardTemperature = BoardTemperature(motherboardTemps),
             Cores = cores.Take(32).ToArray(),
             Fans = fans.Values.OrderBy(item => item.Name).ToArray(),
             Sensors = sensors.OrderBy(item => item.Group).ThenBy(item => item.Type).ThenBy(item => item.Name).ToArray()
@@ -172,7 +176,7 @@ internal static class SensorSummary
         return Has(name, "CPU") || Has(name, "Package") || Has(name, "Tctl") || Has(name, "Tdie") || Has(name, "Core");
     }
 
-    private static double? PackageTemperature(IReadOnlyList<HardwareDevice> devices) => devices
+    private static double? PackageTemperature(IEnumerable<HardwareDevice> devices) => devices
         .SelectMany(device => device.Channels.Select(channel => (Device: device, Channel: channel)))
         .FirstOrDefault(item => item.Channel.Type == "Temperature" &&
             item.Channel.Value is > 0 and < 150 &&
@@ -183,6 +187,21 @@ internal static class SensorSummary
 
     /// <summary>A core's own clock: not the bus, not the time-weighted clock of a sleeping core, not an average.</summary>
     private static bool IsCoreClock(string name) => Has(name, "Core") && !Has(name, "Effective") && !Has(name, "Average");
+
+    /// <summary>
+    /// The sensor the board calls its own. Without such a name, the middle one: a header with nothing
+    /// on it may read anything, so neither the highest nor the average can be trusted.
+    /// </summary>
+    private static double? BoardTemperature(IReadOnlyCollection<(string Name, double Value)> readings)
+    {
+        foreach (var part in new[] { "Motherboard", "System" })
+        {
+            var found = readings.Where(item => item.Value > 0 && Has(item.Name, part)).ToArray();
+            if (found.Length > 0) return found[0].Value;
+        }
+        var sorted = readings.Select(item => item.Value).Where(value => value > 0).Order().ToArray();
+        return sorted.Length == 0 ? null : sorted[(sorted.Length - 1) / 2];
+    }
 
     private static bool IsFanControlName(string name) => Has(name, "Fan") || Has(name, "Pump") || Has(name, "Cool");
 

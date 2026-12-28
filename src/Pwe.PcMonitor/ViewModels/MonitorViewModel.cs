@@ -119,16 +119,12 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         : string.Empty;
     public HealthState CompactSecondaryHealth => HasGpuData ? GpuHealth : HasBattery ? HealthState.Calm : HasPowerData ? PowerHealth : HealthState.Calm;
     public bool HasCompactSecondary => HasGpuData || HasBattery || HasPowerData;
-    public bool HasCompactSecondarySub => !string.IsNullOrWhiteSpace(CompactSecondarySub) && CompactSecondarySub != "—";
     public bool HasCompactGpu => HasGpuData;
     public bool HasCompactBattery => !HasGpuData && HasBattery;
     public bool HasCompactPower => !HasGpuData && !HasBattery && HasPowerData;
     public string CpuAverageTemperature => FormatTemperatureDetailed(Snapshot.CpuTemperature);
     public string CpuMaxTemperature => FormatTemperatureDetailed(Snapshot.CpuTemperatureMax);
     public string GpuTemperature => FormatTemperatureDetailed(Snapshot.GpuTemperature);
-    public string GpuTemperatureSource => Snapshot.GpuTemperatureSource;
-    public bool HasGpuTemperatureSource => !Snapshot.GpuTemperatureSource.Equals("GPU provider not detected", StringComparison.OrdinalIgnoreCase);
-    public string DiskTemperature => FormatTemperatureDetailed(Snapshot.DiskTemperature);
     public string MotherboardTemperature => FormatTemperatureDetailed(Snapshot.MotherboardTemperature);
     public string TemperatureStatus => Snapshot.TemperatureStatus;
     public string MemoryValue => $"{FormatBytes(Snapshot.MemoryUsed)}";
@@ -138,13 +134,10 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     public string DiskValue => $"{Snapshot.DiskUsedPercent:0}%";
     public string DiskFree => $"{FormatBytes((ulong)Math.Max(0, Snapshot.DiskFree), oneDecimal: false)} free";
     public string DiskSummary => $"{DiskFree} of {FormatBytes((ulong)Math.Max(0, Snapshot.DiskTotal), oneDecimal: false)}";
-    public string DiskRead => FormatRate(Snapshot.DiskReadBytesPerSecond);
-    public string DiskWrite => FormatRate(Snapshot.DiskWriteBytesPerSecond);
     public string NetworkDown => FormatRate(Snapshot.NetworkDownBytesPerSecond);
     public string NetworkUp => FormatRate(Snapshot.NetworkUpBytesPerSecond);
     public string BatteryValue => $"{Snapshot.BatteryPercent}%";
     public string BatteryState => Snapshot.BatteryCharging ? "charging" : Snapshot.BatteryOnAc ? "on power" : "on battery";
-    public string FanSummary => Fans.Count == 0 ? "No readable fan sensors" : $"{Fans.Count} readable channel{(Fans.Count == 1 ? "" : "s")}";
     private FanReading? FastestFan => Fans.OrderByDescending(fan => fan.Rpm ?? -1).ThenByDescending(fan => fan.Percent).FirstOrDefault();
     public string FanValue => FastestFan?.DisplayValue ?? "—";
     public string FanSub => Fans.Count switch
@@ -153,11 +146,6 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         1 => FastestFan!.Name,
         _ => $"fastest of {Fans.Count}"
     };
-    public string SensorAccessHint => NeedsSensorAccess
-        ? Snapshot.SensorStatus.Contains("PawnIO", StringComparison.OrdinalIgnoreCase)
-            ? "PawnIO is optional. Current native sensors stay available; choose Get PawnIO only for board, fan or deeper temperature channels, then Recheck sensors."
-            : "Some channels need administrator access before they can be read; choose Recheck sensors after changing access."
-        : string.Empty;
     public string OverallLabel => Snapshot.OverallHealth switch
     {
         HealthState.Hot => $"HOT · {Snapshot.OverallCause}",
@@ -187,13 +175,10 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     public bool HasPowerSub => Snapshot.CpuPowerWatts is not null || Snapshot.GpuPowerWatts is not null;
     public bool HasGpuOrPowerData => HasGpuData || HasPowerData;
     public bool HasGpuAndPowerData => HasGpuData && HasPowerData;
-    public bool HasThermalReadings => HasCpuAverageTemperature || HasCpuMaxTemperature || HasGpuTemperature || HasPositive(Snapshot.DiskTemperature) || HasPositive(Snapshot.MotherboardTemperature);
+    public bool HasThermalReadings => HasCpuAverageTemperature || HasCpuMaxTemperature || HasGpuTemperature || HasPositive(Snapshot.MotherboardTemperature);
     public bool HasMotherboardTemperature => HasPositive(Snapshot.MotherboardTemperature);
-    public bool HasDiskTemperature => HasPositive(Snapshot.DiskTemperature);
     public bool HasMemoryData => Snapshot.MemoryTotal > 0;
     public bool HasDiskData => Snapshot.DiskTotal > 0;
-    public bool HasDiskRead => Snapshot.DiskReadBytesPerSecond is not null;
-    public bool HasDiskWrite => Snapshot.DiskWriteBytesPerSecond is not null;
     public bool HasNetworkData => !Snapshot.NetworkName.Equals("Network", StringComparison.OrdinalIgnoreCase) || HasNetworkAddress || Snapshot.NetworkDownBytesPerSecond > 0 || Snapshot.NetworkUpBytesPerSecond > 0;
     public bool HasNetworkAddress => !string.IsNullOrWhiteSpace(Snapshot.IpAddress) && !Snapshot.IpAddress.Equals("—", StringComparison.Ordinal);
     public bool HasProcesses => Processes.Count > 0;
@@ -202,13 +187,9 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     public bool HasFansOrDiskData => HasFans || HasDiskData;
     public bool HasBatteryOrNetworkData => HasBattery || HasNetworkData;
     public IReadOnlyList<string> SensorDiagnostics => BuildSensorDiagnostics();
-    public bool HasSensorDiagnostics => SensorDiagnostics.Count > 0;
     public bool IsMemoryActionInProgress => _memoryActionInProgress;
     public bool CanOptimizeMemory => HasMemoryData && !_memoryActionInProgress && !_stopping;
     public bool HasMemoryActionStatus => !string.IsNullOrWhiteSpace(MemoryActionStatus);
-    public bool NeedsSensorAccess => Snapshot.SensorStatus.Contains("PawnIO", StringComparison.OrdinalIgnoreCase) ||
-                                     Snapshot.SensorStatus.Contains("administrator", StringComparison.OrdinalIgnoreCase) ||
-                                     Snapshot.TemperatureStatus.Contains("PawnIO", StringComparison.OrdinalIgnoreCase);
     public bool ShowSensors => _settings.ShowAllSensors;
     public bool ShowFloatingWidget => _settings.ShowFloatingWidget;
     public double RefreshSeconds => _settings.RefreshSeconds;
@@ -416,11 +397,9 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         OnPropertyChanged(nameof(HasThermalOrMemoryData));
         OnPropertyChanged(nameof(HasFansOrDiskData));
         OnPropertyChanged(nameof(HasBatteryOrNetworkData));
-        OnPropertyChanged(nameof(FanSummary));
         OnPropertyChanged(nameof(FanValue));
         OnPropertyChanged(nameof(FanSub));
         OnPropertyChanged(nameof(SensorDiagnostics));
-        OnPropertyChanged(nameof(HasSensorDiagnostics));
         FinishRecheck(next);
         SnapshotUpdated?.Invoke(this, next);
     }
@@ -432,18 +411,18 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
             nameof(HasHeadlineData), nameof(SampleNotice), nameof(PowerSplit), nameof(NeedsElevation), nameof(NeedsPawnIo), nameof(CpuTemperatureHint), nameof(HasCpuTemperatureHint), nameof(HasThermalCard),
             nameof(HasCurrentSample), nameof(HasCpuData), nameof(HasCpuUsage), nameof(HasNetworkDown), nameof(HasNetworkUp), nameof(CompactSecondaryDescription),
             nameof(MachineSummary), nameof(SensorStatus), nameof(CpuValue), nameof(CpuSub), nameof(GpuValue), nameof(GpuSub),
-            nameof(CombinedPower), nameof(PowerValue), nameof(PowerSub), nameof(CompactSecondaryLabel), nameof(CompactSecondaryValue), nameof(CompactSecondarySub), nameof(CompactSecondaryHealth), nameof(HasCompactSecondary), nameof(HasCompactSecondarySub), nameof(HasCompactGpu), nameof(HasCompactBattery), nameof(HasCompactPower), nameof(CpuAverageTemperature), nameof(CpuMaxTemperature),
-            nameof(GpuTemperature), nameof(GpuTemperatureSource), nameof(HasGpuTemperatureSource), nameof(DiskTemperature), nameof(MemoryValue), nameof(MemoryTotal), nameof(MemoryAvailable),
-            nameof(MemoryPressure), nameof(DiskValue), nameof(DiskFree), nameof(DiskSummary), nameof(DiskRead), nameof(DiskWrite), nameof(NetworkDown),
+            nameof(CombinedPower), nameof(PowerValue), nameof(PowerSub), nameof(CompactSecondaryLabel), nameof(CompactSecondaryValue), nameof(CompactSecondarySub), nameof(CompactSecondaryHealth), nameof(HasCompactSecondary), nameof(HasCompactGpu), nameof(HasCompactBattery), nameof(HasCompactPower), nameof(CpuAverageTemperature), nameof(CpuMaxTemperature),
+            nameof(GpuTemperature), nameof(MemoryValue), nameof(MemoryTotal), nameof(MemoryAvailable),
+            nameof(MemoryPressure), nameof(DiskValue), nameof(DiskFree), nameof(DiskSummary), nameof(NetworkDown),
             nameof(NetworkUp), nameof(BatteryValue), nameof(BatteryState), nameof(OverallLabel), nameof(OverallHealth), nameof(CpuHealth),
             nameof(GpuHealth), nameof(PowerHealth), nameof(MemoryHealth), nameof(DiskHealth), nameof(HasBattery),
-            nameof(MotherboardTemperature), nameof(TemperatureStatus), nameof(SensorAccessHint), nameof(NeedsSensorAccess),
+            nameof(MotherboardTemperature), nameof(TemperatureStatus),
             nameof(FanValue), nameof(FanSub), nameof(HasCpuSub), nameof(HasCpuAverageTemperature), nameof(HasCpuMaxTemperature),
             nameof(HasGpuUsage), nameof(HasGpuSub), nameof(HasGpuTemperature), nameof(HasGpuData), nameof(HasPowerData), nameof(HasPowerSub), nameof(HasGpuOrPowerData), nameof(HasGpuAndPowerData),
-            nameof(HasThermalReadings), nameof(HasMotherboardTemperature), nameof(HasDiskTemperature), nameof(HasMemoryData), nameof(HasDiskData),
-            nameof(HasDiskRead), nameof(HasDiskWrite), nameof(HasNetworkData), nameof(HasNetworkAddress), nameof(HasProcesses),
+            nameof(HasThermalReadings), nameof(HasMotherboardTemperature), nameof(HasMemoryData), nameof(HasDiskData),
+            nameof(HasNetworkData), nameof(HasNetworkAddress), nameof(HasProcesses),
             nameof(HasThermalOrMemoryData), nameof(HasFansOrDiskData), nameof(HasBatteryOrNetworkData), nameof(CanOptimizeMemory),
-            nameof(MemoryActionStatus), nameof(HasMemoryActionStatus), nameof(SensorDiagnostics), nameof(HasSensorDiagnostics)
+            nameof(MemoryActionStatus), nameof(HasMemoryActionStatus), nameof(SensorDiagnostics)
         }) OnPropertyChanged(name);
     }
 

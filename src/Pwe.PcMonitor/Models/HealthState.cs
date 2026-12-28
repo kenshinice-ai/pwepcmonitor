@@ -17,8 +17,7 @@ public static class HealthRules
 
     public static HealthState Max(params HealthState[] states) => states.Max();
 
-    public static HealthState Temperature(double? celsius, bool storage = false) =>
-        Grade(celsius, storage ? 55 : 75, storage ? 68 : 92);
+    public static HealthState Temperature(double? celsius) => Grade(celsius, 75, 92);
 
     public static HealthState Utilization(double percent) => Grade(percent, 55, 85);
 

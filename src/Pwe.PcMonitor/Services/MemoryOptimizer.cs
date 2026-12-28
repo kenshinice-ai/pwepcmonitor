@@ -121,14 +121,7 @@ public static class MemoryOptimizer
                 }
 
                 trimmed++;
-                using var refreshed = Process.GetProcessById(candidate.Id);
-                refreshed.Refresh();
-                if (refreshed.StartTime.ToUniversalTime().ToFileTimeUtc() == candidate.Created)
-                    released += Math.Max(0, candidate.WorkingSet - refreshed.WorkingSet64);
-            }
-            catch
-            {
-                skipped++;
+                released += Math.Max(0, candidate.WorkingSet - WorkingSetNow(candidate));
             }
             finally
             {
@@ -137,6 +130,20 @@ public static class MemoryOptimizer
         }
 
         return new MemoryTrimResult(scanned, trimmed, released, skipped);
+    }
+
+    /// <summary>A process that has just ended released nothing through the trim.</summary>
+    private static long WorkingSetNow(ProcessCandidate candidate)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(candidate.Id);
+            return process.StartTime.ToUniversalTime().ToFileTimeUtc() == candidate.Created ? process.WorkingSet64 : candidate.WorkingSet;
+        }
+        catch
+        {
+            return candidate.WorkingSet;
+        }
     }
 
     private static int GetForegroundProcessId()

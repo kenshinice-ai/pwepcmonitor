@@ -180,7 +180,6 @@
                                 <Grid Margin="0,3" Visibility="{Binding HasCpuMaxTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="CPU max" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding CpuMaxTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{Binding CpuHealth, Converter={StaticResource HealthBrush}}" /></Grid>
                                 <Grid Margin="0,3" Visibility="{Binding HasGpuTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="GPU" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding GpuTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{Binding GpuHealth, Converter={StaticResource HealthBrush}}" /></Grid>
                                 <Grid Margin="0,3" Visibility="{Binding HasMotherboardTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="Board" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding MotherboardTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" /></Grid>
-                                <Grid Margin="0,3" Visibility="{Binding HasDiskTemperature, Converter={StaticResource BoolVisibility}}"><TextBlock Text="SSD" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding DiskTemperature}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{Binding DiskHealth, Converter={StaticResource HealthBrush}}" /></Grid>
                                 <TextBlock Text="{Binding CpuTemperatureHint}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,5,0,0"
                                            Visibility="{Binding HasCpuTemperatureHint, Converter={StaticResource BoolVisibility}}" />
                                 <Button Content="Restart with access" Style="{StaticResource SmallButtonStyle}" HorizontalAlignment="Left" Margin="-9,5,0,0"
@@ -282,8 +281,6 @@
                                 </StackPanel>
                                 <ProgressBar Value="{Binding Snapshot.DiskUsedPercent, Mode=OneWay}" Maximum="100" Margin="0,0,0,8" />
                                 <TextBlock Text="{Binding DiskSummary}" Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" />
-                                <Grid Margin="0,2" Visibility="{Binding HasDiskRead, Converter={StaticResource BoolVisibility}}"><TextBlock Text="Read" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding DiskRead}" HorizontalAlignment="Right" /></Grid>
-                                <Grid Margin="0,2" Visibility="{Binding HasDiskWrite, Converter={StaticResource BoolVisibility}}"><TextBlock Text="Write" Foreground="{DynamicResource MutedBrush}" /><TextBlock Text="{Binding DiskWrite}" HorizontalAlignment="Right" /></Grid>
                             </StackPanel>
                         </Border>
                     </Grid>

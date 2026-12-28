@@ -163,7 +163,7 @@ The application runs as the signed-in user (`asInvoker`). It does not contain a 
 
 The badge and the notification-area icon speak of temperature only: the hotter of CPU and GPU decides, and the badge names it. A full drive or busy memory colours its own card.
 
-CPU/GPU temperature defaults are warm at 75 °C and hot at 92 °C. Storage temperature defaults are warm at 55 °C and hot at 68 °C. These are presentation thresholds only; they do not change hardware behaviour.
+CPU/GPU temperature defaults are warm at 75 °C and hot at 92 °C. These are presentation thresholds only; they do not change hardware behaviour. **All Sensors** lists drive temperatures without a colour.
 
 ## Verification boundary
 

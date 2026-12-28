@@ -63,9 +63,6 @@ public sealed record SystemSnapshot
     public long DiskTotal { get; init; }
     public long DiskFree { get; init; }
     public double DiskUsedPercent => DiskTotal <= 0 ? 0 : (DiskTotal - DiskFree) * 100d / DiskTotal;
-    public double? DiskReadBytesPerSecond { get; init; }
-    public double? DiskWriteBytesPerSecond { get; init; }
-    public double? DiskTemperature { get; init; }
     public double? MotherboardTemperature { get; init; }
 
     public string NetworkName { get; init; } = "Network";
@@ -94,9 +91,7 @@ public sealed record SystemSnapshot
         HealthRules.Utilization(GpuUsage ?? 0),
         HealthRules.Temperature(GpuTemperature));
     public HealthState MemoryHealth => HealthRules.Capacity(MemoryUsedPercent);
-    public HealthState DiskHealth => HealthRules.Max(
-        HealthRules.Capacity(DiskUsedPercent),
-        HealthRules.Temperature(DiskTemperature, storage: true));
+    public HealthState DiskHealth => HealthRules.Capacity(DiskUsedPercent);
 
     /// <summary>
     /// CALM, WARM and HOT speak of temperature, so only temperatures decide. A full drive or busy

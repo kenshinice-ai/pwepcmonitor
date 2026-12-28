@@ -17,4 +17,16 @@ public sealed record AppSettings
     /// <summary>Where the widget was last dropped: its right edge and top, in screen pixels.</summary>
     public int? WidgetRight { get; init; }
     public int? WidgetTop { get; init; }
+
+    public static bool IsRefreshChoice(double seconds) => seconds is 1 or 2 or 3 or 5;
+
+    /// <summary>
+    /// The file is plain text and may hold anything. An interval of zero or less would stop the
+    /// sampling for good, so an impossible value goes back to its default and the rest stays.
+    /// </summary>
+    public AppSettings Checked() => this with
+    {
+        RefreshSeconds = IsRefreshChoice(RefreshSeconds) ? RefreshSeconds : 2,
+        Theme = Enum.IsDefined(Theme) ? Theme : ThemePreference.System
+    };
 }

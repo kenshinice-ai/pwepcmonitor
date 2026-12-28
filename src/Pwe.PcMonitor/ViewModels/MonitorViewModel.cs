@@ -218,7 +218,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
 
     public void SetRefresh(double seconds)
     {
-        if (seconds is not (1 or 2 or 3 or 5)) return;
+        if (!AppSettings.IsRefreshChoice(seconds)) return;
         _settings = _settings with { RefreshSeconds = seconds };
         _settingsService.Save(_settings);
         OnPropertyChanged(nameof(Settings));
@@ -346,8 +346,9 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
                 }
                 catch (Exception exception)
                 {
+                    // Showing the readings failed, since Sample() handles its own errors. Showing one
+                    // more thing here could fail the same way and end the loop for good.
                     AppDiagnostics.Write("Sampling loop failed", exception);
-                    if (!_stopping) ApplySnapshot(new SystemSnapshot { SensorStatus = "Sampling failed; waiting for retry" });
                 }
                 finally
                 {

@@ -23,11 +23,12 @@ public sealed class AppSettingsService
         try
         {
             return File.Exists(_path)
-                ? JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_path), JsonOptions) ?? new AppSettings()
+                ? (JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(_path), JsonOptions) ?? new AppSettings()).Checked()
                 : new AppSettings();
         }
-        catch
+        catch (Exception exception)
         {
+            AppDiagnostics.Write("Settings could not be read; using the defaults", exception);
             return new AppSettings();
         }
     }
@@ -36,11 +37,16 @@ public sealed class AppSettingsService
     {
         try
         {
-            File.WriteAllText(_path, JsonSerializer.Serialize(settings, JsonOptions));
+            // Complete the new file before it takes the place of the old one: a PC that loses power
+            // in between keeps the old settings instead of half a file.
+            var next = _path + ".new";
+            File.WriteAllText(next, JsonSerializer.Serialize(settings, JsonOptions));
+            File.Move(next, _path, overwrite: true);
         }
-        catch
+        catch (Exception exception)
         {
             // Settings failure must not take down a hardware monitor.
+            AppDiagnostics.Write("Settings could not be saved", exception);
         }
     }
 }

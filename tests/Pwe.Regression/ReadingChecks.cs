@@ -17,6 +17,7 @@ internal static class ReadingChecks
         BoardTemperatures(check);
         OverallState(check);
         Fans(check);
+        Report(check);
     }
 
     private static HardwareMetrics Read(params HardwareDevice[] devices) => SensorSummary.Summarize(devices);
@@ -178,5 +179,21 @@ internal static class ReadingChecks
         check(headers.InUse(SensorSummary.Summarize([Board(700)]).Fans).Count == 2, "A connector appears when its fan turns");
         check(headers.InUse(SensorSummary.Summarize([Board(0)]).Fans).Count == 2, "It stays when the fan stops again");
         check(SensorSummary.Summarize([Card(0, 1200), Card(1, 1500)]).Fans.Select(fan => fan.Name).SequenceEqual(["RTX 4080 · GPU Fan", "RTX 4080 · GPU Fan (2)"]), "Two cards of one model keep both fans");
+    }
+
+    // U13: what people paste in public must not say who they are.
+    private static void Report(Action<bool, string> check)
+    {
+        var read = Read(Ryzen(), Device("Network", "Lee's office VPN", new SensorChannel("Throughput", "Upload Speed", 10)),
+            Device("Storage", "Samsung SSD 990 PRO", new SensorChannel("Temperature", "Composite", 44)));
+        var snapshot = new SystemSnapshot
+        {
+            MachineName = "LEE-DESKTOP", ProcessorName = "AMD Ryzen 9 5900HX", DiskName = "C: · Lee private", IpAddress = "192.168.1.23",
+            NetworkName = "Lee's office VPN", Processes = [new ProcessReading("secret-tool", 1, 1)], Sensors = read.Sensors
+        };
+        var text = DiagnosticsReport.Build(snapshot, ["Something about LEE-DESKTOP"], "0.9.0", "Windows 11", false, true, "LEE-DESKTOP", "leeuser");
+        foreach (var part in new[] { "LEE-DESKTOP", "leeuser", "192.168", "VPN", "private", "secret-tool" })
+            check(!text.Contains(part, StringComparison.OrdinalIgnoreCase), $"The copied diagnostics leave out {part}");
+        check(text.Contains("Storage | Samsung SSD 990 PRO | Temperature | Composite | 44 °C") && text.Contains("PawnIO: installed"), "They list every channel with its device");
     }
 }

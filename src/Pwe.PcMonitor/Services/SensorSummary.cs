@@ -77,7 +77,7 @@ internal static class SensorSummary
                 if (channel.Value is not double value || !double.IsFinite(value)) continue;
                 var type = channel.Type;
                 var name = channel.Name;
-                sensors.Add(new SensorReading(device.Name, name, type, value, UnitFor(type)));
+                sensors.Add(new SensorReading(device.Name, name, type, value, UnitFor(type)) { DeviceType = device.Type });
                 if (type == "Temperature" && value is <= -20 or >= 150) continue;
                 // Without administrator access the processor's registers read back as zero. A
                 // running CPU is never at 0 °C or 0 W, so that is a missing channel, not a value.

@@ -18,7 +18,11 @@ public sealed record FanReading(string Name, double? Rpm, double? Percent = null
 
 public sealed record ProcessReading(string Name, double CpuPercent, long MemoryBytes);
 
-public sealed record SensorReading(string Group, string Name, string Type, double Value, string Unit);
+public sealed record SensorReading(string Group, string Name, string Type, double Value, string Unit)
+{
+    /// <summary>What kind of device it sits on, such as Cpu or Storage.</summary>
+    public string DeviceType { get; init; } = "";
+}
 
 public sealed record CoreReading(string Name, double LoadPercent, double? ClockMhz)
 {

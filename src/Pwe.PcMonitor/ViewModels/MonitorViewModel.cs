@@ -453,7 +453,6 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         AddDiagnostic(diagnostics, Snapshot.SensorStatus, "Basic Windows metrics");
         if (!HasCpuUsage) diagnostics.Add("CPU usage: unavailable or initializing");
         if (Snapshot.Timestamp is null) diagnostics.Add("No successful current sample");
-        if (HasDiskData) diagnostics.Add("Storage: system-volume capacity; unmatched physical-disk temperature and rates remain in All Sensors");
         if (HasNetworkData && (!HasNetworkDown || !HasNetworkUp)) diagnostics.Add("Network rate: initializing adapter baseline");
 
         if (!HasCpuAverageTemperature && !HasCpuMaxTemperature)
@@ -466,12 +465,10 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
             diagnostics.Add(Snapshot.IdleFanHeaders > 0 ? "Fans: none has turned since the app started" : "Fan RPM: no readable channel");
         else if (Snapshot.IdleFanHeaders > 0)
             diagnostics.Add($"Fans: {Snapshot.IdleFanHeaders} board connector{(Snapshot.IdleFanHeaders == 1 ? " has" : "s have")} not turned since the start; see All Sensors");
-        if (HasDiskData && !HasDiskTemperature)
-            diagnostics.Add("SSD temperature: no readable channel");
-        if (HasDiskData && !HasDiskRead)
-            diagnostics.Add("Disk read rate: not exposed");
-        if (HasDiskData && !HasDiskWrite)
-            diagnostics.Add("Disk write rate: not exposed");
+        if (HasDiskData)
+            diagnostics.Add(Snapshot.Sensors.Any(sensor => sensor.DeviceType == "Storage" && sensor.Type is "Temperature" or "Throughput")
+                ? "Drives: temperature and speed are in All Sensors; the app cannot tell which drive holds the system volume"
+                : "Drives: no readable temperature or speed channel");
         if (!HasMemoryData)
             diagnostics.Add("Memory: unavailable");
         if (!HasNetworkData)
@@ -485,6 +482,11 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
+
+    public string BuildDiagnosticsReport() => DiagnosticsReport.Build(
+        Snapshot, SensorDiagnostics, typeof(MonitorViewModel).Assembly.GetName().Version?.ToString(3) ?? "?",
+        System.Runtime.InteropServices.RuntimeInformation.OSDescription,
+        SensorAccessService.IsElevated, SensorAccessService.IsPawnIoInstalled, Environment.MachineName, Environment.UserName);
 
     private static void AddDiagnostic(List<string> diagnostics, string? value, string ignoredValue)
     {

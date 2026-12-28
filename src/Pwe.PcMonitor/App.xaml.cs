@@ -248,6 +248,8 @@ public partial class App : System.Windows.Application
             else if (item.Text == "Sensor diagnostics")
             {
                 item.DropDownItems.Clear();
+                item.DropDownItems.Add("Copy diagnostics", null, (_, _) => CopyDiagnostics());
+                item.DropDownItems.Add(new Forms.ToolStripSeparator());
                 var diagnostics = _viewModel.SensorDiagnostics;
                 if (diagnostics.Count == 0)
                 {
@@ -415,6 +417,23 @@ public partial class App : System.Windows.Application
     public void OpenPawnIoInstaller()
     {
         if (!SensorAccessService.OpenInstaller()) ShowFailure("The official PawnIO installer could not be opened.");
+    }
+
+    public void CopyDiagnostics()
+    {
+        if (_viewModel is null) return;
+        try
+        {
+            System.Windows.Clipboard.SetDataObject(_viewModel.BuildDiagnosticsReport(), copy: true);
+            _trayIcon?.ShowBalloonTip(5000, "Diagnostics copied",
+                "Paste them into your report. They hold no PC name, user name or address.", Forms.ToolTipIcon.None);
+        }
+        catch (Exception exception)
+        {
+            // Another program may be holding the clipboard.
+            AppDiagnostics.Write("Diagnostics could not be copied", exception);
+            ShowFailure("The diagnostics could not be copied. Try again in a moment.");
+        }
     }
 
     public void RecheckSensors()

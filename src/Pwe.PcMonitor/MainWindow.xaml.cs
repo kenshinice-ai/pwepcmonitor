@@ -161,6 +161,8 @@ public partial class MainWindow : Window
     private System.Windows.Controls.MenuItem CreateDiagnosticsMenu()
     {
         var root = new System.Windows.Controls.MenuItem { Header = "Sensor diagnostics" };
+        root.Items.Add(CreateActionItem("Copy diagnostics", ((App)Application.Current).CopyDiagnostics));
+        root.Items.Add(new Separator());
         var diagnostics = _viewModel.SensorDiagnostics;
         if (diagnostics.Count == 0)
         {

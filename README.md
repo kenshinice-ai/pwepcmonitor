@@ -178,7 +178,7 @@ The [monitoring follow-up audit](docs/review-v0.7.2-optimization-plan.md#8-2026-
 PWE PC MONITOR is free and will stay that way: nothing is locked, and the app never asks. If it has
 earned a place on your desktop, [pwestudio.site/support](https://pwestudio.site/support) says how to
 give something back — one page for every free PWE tool. The most useful thing is often a report from
-hardware we do not have: open an issue with what **Settings → Sensor diagnostics** shows. The same
+hardware we do not have: open an issue and paste what **Settings → Sensor diagnostics → Copy diagnostics** gives you. It lists the hardware and its channels, and holds no PC name, user name, address or serial number. The same
 links are at the bottom of the Settings menu.
 
 ## Code signing policy

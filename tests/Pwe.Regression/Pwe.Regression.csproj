@@ -17,6 +17,7 @@
     <Compile Include="../../src/Pwe.PcMonitor/Services/SensorSummary.cs" Link="SensorSummary.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Models/AppSettings.cs" Link="AppSettings.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/AdapterChoice.cs" Link="AdapterChoice.cs" />
+    <Compile Include="../../src/Pwe.PcMonitor/Services/ProcessTable.cs" Link="ProcessTable.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/SelfMeter.cs" Link="SelfMeter.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/DiagnosticsReport.cs" Link="DiagnosticsReport.cs" />
     <Compile Include="../../src/Pwe.PcMonitor/Services/FanHeaders.cs" Link="FanHeaders.cs" />

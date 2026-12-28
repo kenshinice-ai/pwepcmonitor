@@ -14,6 +14,7 @@ internal static class DailyUseChecks
         Popover(check);
         Startup(check);
         OwnCost(check);
+        Processes(check);
     }
 
     // C7: whatever the file holds, the monitor starts and keeps sampling.
@@ -117,5 +118,17 @@ internal static class DailyUseChecks
         check(meter.Record(60, at.AddMinutes(5), TimeSpan.FromSeconds(12), 100 << 20, 8) is null, "The cost is logged once in ten minutes");
         check(meter.Summary == "sample 50 ms on average, 60 ms at most · 0.50% of the processor · 100 MB · over 5.0 min", $"Twelve seconds of one core in five minutes on eight is half a percent ({meter.Summary})");
         check(meter.Record(50, at.AddMinutes(10), TimeSpan.FromSeconds(12), 100 << 20, 8) is not null, "Then the line goes to the log");
+    }
+
+    private static void Processes(Action<bool, string> check)
+    {
+        var at = new DateTimeOffset(2026, 12, 29, 9, 0, 0, TimeSpan.Zero);
+        var second = TimeSpan.TicksPerSecond;
+        var table = new ProcessTable();
+        check(table.Busiest([new(10, 1, "big", 5 * second, 900), new(20, 1, "busy", 0, 100)], at, 4)[0] is { Name: "big", CpuPercent: 0 }, "The first look knows no load yet");
+        var next = table.Busiest([new(10, 1, "big", 5 * second, 900), new(20, 1, "busy", 4 * second, 100)], at.AddSeconds(2), 4);
+        check(next[0] is { Name: "busy", CpuPercent: 50 }, "Four seconds of work in two seconds on four threads is 50%");
+        next = table.Busiest([new(20, 2, "newcomer", 9 * second, 100)], at.AddSeconds(4), 4);
+        check(next[0].CpuPercent == 0, "A new process with an old number starts at zero");
     }
 }

@@ -83,6 +83,16 @@ internal static class Program
             apply.Invoke(vm, [new SystemSnapshot { Cores = Enumerable.Range(1, threads).Select(i => new CoreReading($"Core {i}", 10, null)).ToArray() }]);
             Check(vm.CoreColumns == columns, $"{threads} threads fill even rows");
         }
+        // U14: one question to Windows must know at least what opening every process knows.
+        var all = new ProcessReader().Read();
+        var opened = ProcessReader.ReadOneByOne();
+        var self = all.FirstOrDefault(item => item.Id == Environment.ProcessId);
+        var reference = opened.First(item => item.Id == Environment.ProcessId);
+        Console.WriteLine($"PROCESSES {all.Count} in one call, {opened.Count} one by one");
+        Check(all.Count >= opened.Count - 3, "The list holds the processes that cannot be opened");
+        Check(self.Name == reference.Name && self.Created == reference.Created, $"Name and start time match .NET ({self.Name})");
+        Check(Math.Abs(self.Cpu - reference.Cpu) < 3 * TimeSpan.TicksPerSecond && self.WorkingSet > reference.WorkingSet / 2 && self.WorkingSet < reference.WorkingSet * 2, $"Processor time and memory match .NET ({self.Cpu} and {reference.Cpu}, {self.WorkingSet} and {reference.WorkingSet})");
+        Check(all.Any(item => item.Id == 4 && item.Name == "System") && all.Any(item => item.Name == "csrss"), "Protected system processes have names");
         var widget = new FloatingWindow(vm);
         typeof(FloatingWindow).GetMethod("SetDetailOpen", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(widget, [true]);
         var popup = (Popup)widget.FindName("DetailPopup");

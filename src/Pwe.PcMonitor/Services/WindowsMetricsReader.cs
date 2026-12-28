@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -12,7 +11,8 @@ internal sealed class WindowsMetricsReader
     private readonly CpuCounterBaseline _cpuBaseline = new();
     private readonly NetworkCounterBaseline _networkBaseline = new();
     private string? _networkId;
-    private readonly Dictionary<int, (TimeSpan Cpu, DateTimeOffset At)> _processBaselines = [];
+    private readonly ProcessReader _processReader = new();
+    private readonly ProcessTable _processes = new();
 
     public BasicMetrics Read()
     {
@@ -36,7 +36,7 @@ internal sealed class WindowsMetricsReader
             up,
             TimeSpan.FromMilliseconds(GetTickCount64()),
             battery,
-            ReadProcesses(now));
+            _processes.Busiest(_processReader.Read(), now, Environment.ProcessorCount));
     }
 
     private double? ReadCpuUsage()
@@ -122,44 +122,6 @@ internal sealed class WindowsMetricsReader
     private static BatteryStatus ReadBattery() => GetSystemPowerStatus(out var status)
         ? BatteryStatus.Read(status.AcLine, status.BatteryFlag, status.BatteryLifePercent)
         : default;
-
-    private IReadOnlyList<ProcessReading> ReadProcesses(DateTimeOffset now)
-    {
-        var readings = new List<ProcessReading>();
-        var seen = new HashSet<int>();
-        foreach (var process in Process.GetProcesses())
-        {
-            using (process)
-            {
-                try
-                {
-                    seen.Add(process.Id);
-                    var cpu = process.TotalProcessorTime;
-                    var usage = 0d;
-                    if (_processBaselines.TryGetValue(process.Id, out var previous))
-                    {
-                        var elapsed = (now - previous.At).TotalSeconds;
-                        if (elapsed > 0)
-                        {
-                            usage = Math.Max(0, (cpu - previous.Cpu).TotalSeconds / elapsed * 100 / Environment.ProcessorCount);
-                        }
-                    }
-                    _processBaselines[process.Id] = (cpu, now);
-                    readings.Add(new ProcessReading(process.ProcessName, usage, process.WorkingSet64));
-                }
-                catch
-                {
-                    // Protected and exiting processes are expected to be unreadable.
-                }
-            }
-        }
-
-        foreach (var stale in _processBaselines.Keys.Where(id => !seen.Contains(id)).ToArray())
-        {
-            _processBaselines.Remove(stale);
-        }
-        return readings.OrderByDescending(item => item.CpuPercent).ThenByDescending(item => item.MemoryBytes).Take(6).ToArray();
-    }
 
     private static ulong ToUInt64(System.Runtime.InteropServices.ComTypes.FILETIME value) =>
         ((ulong)(uint)value.dwHighDateTime << 32) | (uint)value.dwLowDateTime;

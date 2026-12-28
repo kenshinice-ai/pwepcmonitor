@@ -71,10 +71,8 @@ SolidCompression=yes
 
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
-#if FileExists(CompilerPath + "Languages\ChineseSimplified.isl")
-  #define Chinese
-Name: "zh"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
-#endif
+; Ours, because Inno Setup 6 brings no Chinese: the 0.9.0 installer was in English only.
+Name: "zh"; MessagesFile: "compiler:Default.isl,ChineseSimplified.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; Flags: unchecked
@@ -93,10 +91,8 @@ Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#Name}}"; Flags: p
 [CustomMessages]
 en.QuitFirst=PWE PC MONITOR is still running. Right-click its icon in the notification area, choose Quit PWE PC MONITOR, then click OK.
 en.StillRunning=PWE PC MONITOR is still running, so nothing was changed. Quit it and run Setup again.
-#ifdef Chinese
 zh.QuitFirst=PWE PC MONITOR 还在运行。请在任务栏右下角它的图标上点右键，选“Quit PWE PC MONITOR”，再点“确定”。
 zh.StillRunning=PWE PC MONITOR 还在运行，所以什么都没有改动。请退出它，再运行一次安装程序。
-#endif
 
 [Code]
 const

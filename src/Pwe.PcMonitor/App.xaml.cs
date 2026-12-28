@@ -82,6 +82,12 @@ public partial class App : System.Windows.Application
             _floatingWindow = new FloatingWindow(_viewModel);
             CreateTrayIcon();
             _viewModel.SnapshotUpdated += ViewModelOnSnapshotUpdated;
+            _viewModel.PropertyChanged += (_, change) =>
+            {
+                // The icon keeps its last colour while nothing new arrives, so its text has to say so.
+                if (change.PropertyName == nameof(MonitorViewModel.StaleNotice) && _viewModel.StaleNotice.Length > 0 && !_exiting && _trayIcon is not null)
+                    _trayIcon.Text = $"PWE · {_viewModel.StaleNotice}"[..Math.Min(63, 6 + _viewModel.StaleNotice.Length)];
+            };
             _viewModel.Start();
             _instance?.Listen(
                 show: () => Dispatcher.BeginInvoke(ShowWindow),

@@ -66,6 +66,12 @@ internal static class Program
         Check(!vm.HasRecheckStatus, "Readings from before the recheck do not answer it");
         apply.Invoke(vm, [new SystemSnapshot { Timestamp = DateTimeOffset.Now, HardwareGeneration = 3, TemperatureStatus = "try administrator access" }]);
         Check(vm.RecheckStatus.Contains("One step left"), "A recheck that finds PawnIO names the next step");
+        var taken = DateTimeOffset.Now;
+        apply.Invoke(vm, [new SystemSnapshot { Timestamp = taken, CpuUsage = 5 }]);
+        vm.CheckAge(taken.AddSeconds(30));
+        Check(vm.MachineSummary.StartsWith("Readings are 30 s old"), "A stuck driver is shown in the header");
+        apply.Invoke(vm, [new SystemSnapshot { Timestamp = DateTimeOffset.Now, CpuUsage = 5 }]);
+        Check(vm.StaleNotice == "", "Fresh readings clear the notice");
         foreach (var (size, header) in new[] { (8, "8 GB"), (16, "16 GB"), (32, "32 GB"), (64, "64 GB") })
             Check(MonitorViewModel.FormatBytes((ulong)size << 30, oneDecimal: false) == header, $"{size} GB of memory reads {header}");
         Check(MonitorViewModel.FormatBytes(512_110_190_592) == "477 GB", "A 512 GB drive reads as in Explorer");

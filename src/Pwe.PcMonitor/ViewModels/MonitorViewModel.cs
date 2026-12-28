@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows;
+using System.Windows.Threading;
 using Pwe.PcMonitor.Models;
 using Pwe.PcMonitor.Services;
 
@@ -15,6 +16,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     private readonly Queue<double> _cpuHistory = new();
     private readonly Queue<double> _gpuHistory = new();
     private readonly Queue<double> _powerHistory = new();
+    private DispatcherTimer? _ageTimer;
     private CancellationTokenSource? _cancellation;
     private Task? _samplingTask;
     private Task? _memoryTask;
@@ -64,7 +66,9 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     public IReadOnlyList<double> GpuHistory => _gpuHistory.ToArray();
     public IReadOnlyList<double> PowerHistory => _powerHistory.ToArray();
 
-    public string MachineSummary => string.Join(" · ",
+    /// <summary>Set while a driver keeps the sampler waiting. Empty when the readings are fresh.</summary>
+    public string StaleNotice { get; private set; } = string.Empty;
+    public string MachineSummary => StaleNotice.Length > 0 ? StaleNotice : string.Join(" · ",
         new[]
         {
             Snapshot.MachineName,
@@ -214,6 +218,21 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         if (_cancellation is not null) return;
         _cancellation = new CancellationTokenSource();
         _samplingTask = SamplingLoopAsync(_cancellation.Token);
+        // The sampler waits for the driver, so only something outside it can notice that it is stuck.
+        _ageTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _ageTimer.Tick += (_, _) => CheckAge(DateTimeOffset.Now);
+        _ageTimer.Start();
+    }
+
+    internal void CheckAge(DateTimeOffset now)
+    {
+        var notice = Snapshot.Timestamp is { } taken && SampleAge.IsStale(taken, now, RefreshSeconds)
+            ? $"Readings are {SampleAge.Text(taken, now)} old · waiting for the sensors"
+            : string.Empty;
+        if (notice == StaleNotice) return;
+        StaleNotice = notice;
+        OnPropertyChanged(nameof(StaleNotice));
+        OnPropertyChanged(nameof(MachineSummary));
     }
 
     public void SetRefresh(double seconds)
@@ -372,6 +391,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     private void ApplySnapshot(SystemSnapshot next)
     {
         Snapshot = next;
+        CheckAge(DateTimeOffset.Now);
         Replace(Cores, next.Cores);
         Replace(Fans, next.Fans.Where(item => item.Rpm is >= 0 || item.Percent is >= 0));
         Replace(Processes, next.Processes);
@@ -515,6 +535,7 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
     {
         if (_stopping) return;
         _stopping = true;
+        _ageTimer?.Stop();
         ThemeManager.AppearanceChanged -= AppearanceChanged;
         _cancellation?.Cancel();
         if (_samplingTask is not null) await _samplingTask;

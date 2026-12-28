@@ -10,6 +10,7 @@ internal static class DailyUseChecks
         Settings(check);
         Network(check);
         Battery(check);
+        Age(check);
     }
 
     // C7: whatever the file holds, the monitor starts and keeps sampling.
@@ -65,5 +66,16 @@ internal static class DailyUseChecks
         check(File.ReadAllText(Path.Combine(folder, "previous.log")).Contains("started again"), "Without a new log the last one stays");
         AppDiagnostics.TestFolder = null;
         Directory.Delete(folder, recursive: true);
+    }
+
+    // C8: a driver that hangs must not leave old numbers looking new.
+    private static void Age(Action<bool, string> check)
+    {
+        var at = new DateTimeOffset(2026, 12, 29, 9, 0, 0, TimeSpan.Zero);
+        check(!SampleAge.IsStale(at, at.AddSeconds(4), 1), "One slow reading is not old");
+        check(SampleAge.IsStale(at, at.AddSeconds(6), 1), "Readings six seconds old at a one-second pace are old");
+        check(!SampleAge.IsStale(at, at.AddSeconds(14), 5) && SampleAge.IsStale(at, at.AddSeconds(16), 5), "At a five-second pace it takes three missed readings");
+        check(!SampleAge.IsStale(null, at, 1), "Before the first reading nothing is old");
+        check(SampleAge.Text(at, at.AddSeconds(14)) == "14 s" && SampleAge.Text(at, at.AddMinutes(7)) == "7 min", "The age reads as seconds, then minutes");
     }
 }

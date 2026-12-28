@@ -270,6 +270,12 @@ public sealed class MonitorViewModel : INotifyPropertyChanged, IAsyncDisposable
         OnPropertyChanged(nameof(ShowFloatingWidget));
     }
 
+    public void MarkTrayHintShown()
+    {
+        _settings = _settings with { TrayHintShown = true };
+        _settingsService.Save(_settings);
+    }
+
     public void SaveWidgetPosition(int right, int top)
     {
         _settings = _settings with { WidgetRight = right, WidgetTop = top };

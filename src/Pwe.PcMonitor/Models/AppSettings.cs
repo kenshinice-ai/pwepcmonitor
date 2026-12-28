@@ -18,6 +18,9 @@ public sealed record AppSettings
     public int? WidgetRight { get; init; }
     public int? WidgetTop { get; init; }
 
+    /// <summary>The one-time note that the app keeps running in the notification area has been shown.</summary>
+    public bool TrayHintShown { get; init; }
+
     public static bool IsRefreshChoice(double seconds) => seconds is 1 or 2 or 3 or 5;
 
     /// <summary>

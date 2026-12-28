@@ -80,6 +80,7 @@ public partial class App : System.Windows.Application
             _settingsService = new AppSettingsService();
             _viewModel = new MonitorViewModel(_settingsService, enableEnhancedSensors: !safeMode);
             _window = new MainWindow(_viewModel);
+            _window.IsVisibleChanged += (_, change) => { if (change.NewValue is false) ShowTrayHintOnce(); };
             _floatingWindow = new FloatingWindow(_viewModel);
             CreateTrayIcon();
             _viewModel.SnapshotUpdated += ViewModelOnSnapshotUpdated;
@@ -366,6 +367,20 @@ public partial class App : System.Windows.Application
         else _window?.ShowNearTray(Forms.Screen.FromPoint(Forms.Cursor.Position));
     }
 
+    /// <summary>
+    /// The first time the dashboard goes away, say where it went: Windows often puts a new icon in the
+    /// overflow menu, and then the app looks as if it had quit.
+    /// </summary>
+    private void ShowTrayHintOnce()
+    {
+        if (_exiting || _trayIcon is null || _viewModel is null || _viewModel.Settings.TrayHintShown) return;
+        _viewModel.MarkTrayHintShown();
+        _trayIcon.ShowBalloonTip(8000, "PWE PC MONITOR is still running",
+            "Click the PWE wing in the notification area to open it again. It may be behind the arrow. Right-click it to quit.",
+            Forms.ToolTipIcon.None);
+        _trayIcon.BalloonTipClicked += (_, _) => ShowWindow();
+    }
+
     private void ShowWindow()
     {
         // A signal that arrived just before the exit may still be in the queue.
@@ -410,7 +425,7 @@ public partial class App : System.Windows.Application
     public async void ExitApplication()
     {
         if (_exiting) return;
-        _exiting = true;
+        _exiting = true; // Also keeps the hint about the notification area away.
         // Closing the hardware can take seconds. Take away everything that could reopen a window
         // before the windows go: a closed one cannot be shown again.
         _instance?.StopListening();

@@ -12,6 +12,7 @@ internal static class DailyUseChecks
         Battery(check);
         Age(check);
         Popover(check);
+        Startup(check);
     }
 
     // C7: whatever the file holds, the monitor starts and keeps sampling.
@@ -95,5 +96,15 @@ internal static class DailyUseChecks
         check(!PopoverRules.PressCloses(false, 100, 1000) && !PopoverRules.PressCloses(false, null, 1000), "A dashboard closed earlier opens again");
         check(PopoverRules.Place(new PixelRect(0, 0, 2560, 1392), 1) == new PixelRect(2127, 519, 420, 860), "A large screen keeps the full height");
         check(PopoverRules.Place(new PixelRect(-1920, 0, 1920, 1040), 1).Left == -433, "It opens on the screen to the left when that is where the icon is");
+    }
+
+    // U15: Task Manager's switch counts too.
+    private static void Startup(Action<bool, string> check)
+    {
+        const string entry = "\"C:\\PwePcMonitor.exe\" --background";
+        check(StartupService.StateOf(entry, null) == StartupState.On, "An entry without a note from Windows is on");
+        check(StartupService.StateOf(entry, [2, 0, 0, 0]) == StartupState.On && StartupService.StateOf(entry, [6, 0]) == StartupState.On, "Allowed in Task Manager is on");
+        check(StartupService.StateOf(entry, [3, 0, 0, 0]) == StartupState.OffInWindows, "Disabled in Task Manager is off");
+        check(StartupService.StateOf(null, [2, 0, 0, 0]) == StartupState.Off, "No entry is off");
     }
 }

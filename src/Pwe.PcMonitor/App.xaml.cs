@@ -212,7 +212,7 @@ public partial class App : System.Windows.Application
         var startup = new Forms.ToolStripMenuItem("Launch at Login");
         startup.Click += (_, _) =>
         {
-            StartupService.SetEnabled(!StartupService.IsEnabled);
+            ToggleStartup();
             RefreshTrayChecks(menu);
         };
         menu.Items.Add(startup);
@@ -417,6 +417,21 @@ public partial class App : System.Windows.Application
     public void OpenPawnIoInstaller()
     {
         if (!SensorAccessService.OpenInstaller()) ShowFailure("The official PawnIO installer could not be opened.");
+    }
+
+    public void ToggleStartup()
+    {
+        var state = StartupService.State;
+        if (state == StartupState.OffInWindows)
+        {
+            // The person said no in Windows, so only Windows may turn it back on.
+            MessageBox.Show(
+                "Launch at Login is switched off in Windows. Turn it on in Windows Settings → Apps → Startup, or in Task Manager → Startup apps.",
+                "PWE PC MONITOR", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+        if (!StartupService.SetEnabled(state != StartupState.On))
+            ShowFailure("Launch at Login could not be changed. Details are in the local diagnostic log.");
     }
 
     public void CopyDiagnostics()
